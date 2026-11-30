@@ -16,9 +16,11 @@ UPDATE - Results and decisions so far: <paste, or "none yet">
 REQUIREMENTS FROM THE OWNER
 - Cell: Samsung SDI INR21700-50S (21700, 5000 mAh, 25 A).
 - Module: 4 cells in series, 16.8 V at full charge (owner's range 16.5 to 18 V).
-- Pack: fully charged voltage not above 260 V. Baseline is 15 modules (60 in series, 252 V
-  full, 216 V nominal) until the stock car's voltage window has been logged.
-- Pack current capability: 120 A. Treated as a peak of about 10 s until the owner says otherwise.
+- Pack: design ceiling 260 V. The car's measured limit is 270 V; what kind of limit that is
+  has not been pinned down yet.
+- Pack current capability: 120 A peak (confirmed), about 10 s.
+- The OEM battery ECU is kept at first. A controller that emulates it comes later.
+- 60 cells are on hand for development.
 - Each module has its own BMS board and its own charger controller.
 - Charger current per module: 15 A maximum.
 - Each module has temperature sensing that disables charging below 0 C.
@@ -48,18 +50,28 @@ PHYSICS THAT CONSTRAINS THE ARCHITECTURE - do not propose designs that ignore th
    communication must be galvanically isolated for full pack voltage.
 4. The cell is strong on discharge and weak on charge (1.2 C continuous). Regen charge
    acceptance, not the 120 A discharge, is the main technical risk and decides the number of
-   cells in parallel. Baseline is 5 in parallel; 6 is the fallback.
+   cells in parallel. 5 in parallel covers discharge. While the OEM ECU is kept regen cannot
+   be capped, so the count must cover the car's measured charge current (8 to 10 in parallel
+   if regen peaks are 80 to 100 A).
 5. Low-temperature charge inhibit uses the coldest sensor; over-temperature uses the hottest.
    At least two temperature sensors per module.
-6. The OEM battery ECU assumes NiMH. Baseline plan is a master controller that emulates the
-   battery ECU on CAN with lithium-correct state of charge and current limits.
+6. The OEM battery ECU assumes a 6.5 Ah NiMH pack and reads 14 block voltages. While it is
+   kept: the car's stop-voltage and charge current follow NiMH rules, the 15 A and 0 C limits
+   cannot be enforced through the car, and reported state of charge is wrong and expected to
+   creep upward. The lithium system needs its own hard stop, and the series count must be
+   chosen so normal driving never needs it. 14 modules wire directly to the 14 sense inputs;
+   15 or 16 need a translator presenting pack voltage / 14.
+7. Volts per cell if the car takes the pack to 270 V: 4.82 with 14 modules, 4.50 with 15,
+   4.22 with 16. Full-charge voltage: 235.2, 252.0, 268.8 V.
 
 STAGES
-0. Vehicle baseline: log the stock car, measure the envelope. Runs alongside Stage 1.
+0A. Vehicle baseline: log the stock car, measure the envelope. Runs alongside Stage 1.
+0B. OEM battery ECU on the bench with simulated inputs. Runs alongside Stage 1.
 1. Cells and one module, up to 16.8 V.
-2. Module rev B and three modules in series, 50.4 V.
-3. Full pack on the bench, 252 V.
-4. Vehicle integration.
+2. Module rev B and two modules in series, 33.6 V.
+3. Full pack on the bench.
+4A. In the car with the OEM battery ECU.
+4B. In the car with the emulator.
 5. Validation.
 
 HOW I WANT YOU TO WORK
@@ -79,12 +91,11 @@ HOW I WANT YOU TO WORK
 - Tell me what I have forgotten.
 
 OPEN DECISIONS - raise these until they are closed
-- 14, 15 or 16 modules in series.
-- 5 or 6 cells in parallel.
-- 120 A peak or continuous.
+- What the 270 V figure is: where the car stops charging, or what its electronics tolerate.
+- 14, 15 or 16 modules in series. Waits on the line above and on Stage 0B.
+- Number of cells in parallel. Waits on the car's measured regen current.
 - Whether the 15 A limit is for the external charger only.
 - What powers the per-module chargers: mains, bench supply for service only, or in-vehicle.
-- Keep the OEM battery ECU or emulate it.
 - Reuse of OEM case, blower, junction block, service plug.
 - Climate range, and whether a pack heater is needed.
 ```

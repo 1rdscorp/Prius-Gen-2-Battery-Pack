@@ -59,8 +59,8 @@ Tick what the lab has and send the list back with make and model; the procedure 
 | 17 | Bench contactor, 12 V coil | 200 A DC | E, F |
 | 18 | Charger controller under evaluation | 16.8 V, 15 A, enable input | E |
 
-Materials: 30 cells minimum from one lot (60 preferred: 5 for characterisation, 20 for the
-module, 20 for a second module in Stage 2, spares); V0-rated cell holders with at least 1 mm
+Materials: the 60 cells on hand (5 for characterisation, 20 for this module, 20 for a second
+module in Stage 2, 15 spare); V0-rated cell holders with at least 1 mm
 between cells (guideline 2.2.3); nickel strip and copper bus bar; insulating rings for the
 positive ends; fish paper; 150 A fuse and holder; 1 A fuses for sense leads; 35 mm² cable and
 lugs; four 10 kΩ NTC thermistors; a few scrap cells for weld practice.
@@ -122,10 +122,13 @@ not used in the module afterwards.
 | B8 | Hybrid micro-cycle from 50 % charge: 24 A discharge 10 s, rest 10 s, 6 A charge 40 s, rest 10 s. Repeat for 60 min. This is charge-neutral, about 10 A RMS. | Voltage window, temperature until it levels off | Voltage stays inside 2.8 to 4.20 V; temperature levels off below 60 °C |
 | B9 | Repeat B2 on all five cells. | Ah out | Within 2 % of the first B2 result |
 
-B6 is the first evidence on regen. The 10 A figure in the datasheet is defined for step
-charging (3.8), so results above 6 A are our own data, not a Samsung rating.
+B6 is the first evidence on regen, and it matters more now that the OEM battery ECU is kept and
+regen cannot be capped. The 10 A figure in the datasheet is defined for step charging (3.8), so
+results above 6 A are our own data, not a Samsung rating. No test in this procedure charges a
+cell above 10 A.
 
-When the Stage 0 vehicle log exists, B8 is replaced by the logged pack current divided by five.
+When the Stage 0A vehicle log exists, B8 is replaced by the logged pack current divided by five,
+with any charge current above 10 A per cell clipped to 10 A and reported.
 
 ## Phase C — Module build (T builds, E inspects)
 
@@ -230,7 +233,7 @@ Stage 1 is complete when all of the following are true and written up:
 
 Decisions the report must make for Stage 2:
 
-1. Five or six cells in parallel.
+1. Number of cells in parallel, taken together with the car's measured charge current from Stage 0A.
 2. Operating voltage window per cell.
 3. Regen pulse limit per cell as a function of state of charge and temperature.
 4. Thermistor count and positions.

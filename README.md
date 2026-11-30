@@ -3,7 +3,8 @@
 Lithium-ion replacement battery pack for the 2004 Toyota Prius (Gen 2, NHW20), built from
 Samsung SDI INR21700-50S cells and developed in stages.
 
-Baseline under evaluation: 15 modules of 4S5P (60S5P, 216 V nominal, 252 V full, 25 Ah, 5.4 kWh).
+Module under evaluation: 4S5P (16.8 V full, 25 Ah). The number of modules in series (14, 15 or 16)
+and the number of cells in parallel are open; see the development plan, section 3.
 
 ## Documents
 
