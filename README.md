@@ -12,6 +12,7 @@ with the car's regen held to what the cells are rated for by a CAN gateway on th
 |---|---|
 | [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Requirements review, sizing, architecture, stages, missing items, open questions, risks |
 | [docs/STAGE1_TEST_PROCEDURE.md](docs/STAGE1_TEST_PROCEDURE.md) | Step-by-step bench procedure for cells and the first module |
+| [docs/PRIOR_WORK.md](docs/PRIOR_WORK.md) | What others have built, documented CAN messages, reported failures, with sources |
 | [docs/PROJECT_PROMPT.md](docs/PROJECT_PROMPT.md) | Reusable prompt that carries the project context into later sessions |
 
 ## Status

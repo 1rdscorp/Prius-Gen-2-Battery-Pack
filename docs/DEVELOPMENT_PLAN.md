@@ -1,6 +1,7 @@
 # Prius Gen 2 (2004, NHW20) Li-ion Battery Pack — Development Plan
 
-Status: draft for review, written before any lab work. Revision 3, after the owner's regen measurements.
+Status: draft for review, written before any lab work. Revision 4, after a search of prior work
+([PRIOR_WORK.md](PRIOR_WORK.md)).
 Cell: Samsung SDI INR21700-50S. All cell figures below come from the Samsung specification
 "INR21700-50S, Version 0.2, Sep. 2020" and are cited by section number, for example (3.8).
 
@@ -120,6 +121,21 @@ Calculated from 3.3, 3.4.
 - It has the same nominal voltage as the OEM pack.
 - At 235.2 V full it is well under the 260 V ceiling.
 
+**The condition attached to 14.** The two builders found with NMC cars running chose 58 to 60
+cells in series, not 56 ([PRIOR_WORK.md](PRIOR_WORK.md)). The likely reason: the OEM ECU, left
+to itself, steers the pack toward the voltage a NiMH pack rests at, about 220 to 228 V. Across
+56 cells that is 3.9 to 4.1 V per cell, nearly full, with little room left for regen. Across 60
+cells it is 3.7 to 3.8 V, mid charge. So 14 modules works only if the gateway also takes over
+the state-of-charge field and holds the pack where lithium cells should sit (section 5.2). If
+Stage 0B shows the car does not follow a rewritten state of charge, the fallback is 15 modules
+with a translator on the sense inputs, which is what those builders did.
+
+**Low-voltage margin.** One source reports that the car faults when the pack falls to about
+175 V (**to verify**). A 56-cell pack resting at 3.8 V per cell is 213 V, and at 120 A it sags
+roughly 20 to 30 V (calculated from 7.5; Stage 1 measures the real figure). That is workable
+but not generous, so the gateway also caps the discharge limit and the pack is not run at low
+state of charge.
+
 **About the 270 V measurement.** 270 V is what the stock NiMH pack rose to while taking 110 A.
 That rise comes from the NiMH pack's own internal resistance, and the car was still charging at
 that voltage, so the car's own ceiling is at or above 270 V. It follows that the car will not
@@ -208,11 +224,12 @@ At the peak the car is delivering about 30 kW to the battery for 10 to 30 s. A p
 So the 10 to 20 A limit is real and achievable, but it is enforced by the car, at pack level,
 and the module boards supply the information it is set from.
 
-**How, with the OEM battery ECU kept.** The OEM battery ECU sends its charge and discharge limits
-to the hybrid control ECU over CAN. A small gateway is wired between the battery ECU and the
-rest of the bus. It passes every message through unchanged except the charge limit (and later
-the discharge limit), which it replaces with the lower of the OEM value and the value the
-lithium master controller allows. Section 5.2.
+**How, with the OEM battery ECU kept.** The OEM battery ECU broadcasts one CAN frame every
+100 ms that carries its discharge limit, charge limit and state of charge (section 5.1). A small
+gateway is wired between the battery ECU and the rest of the bus. It passes every message
+through unchanged except that frame, in which it replaces the two limits with the lower of the
+OEM value and the value the lithium master controller allows, replaces the state of charge with
+the master's own figure, and recalculates the checksum. Section 5.2.
 
 **What the charge limit is set from.** Each module board reports cell voltages and temperatures
 to the master. The master allows:
@@ -284,10 +301,22 @@ From published Toyota service information. **To verify on the donor car.**
 - The service plug carries the pack fuse.
 - The system monitors insulation resistance between the high-voltage circuit and the body.
 
-The community has documented Gen 2 battery messages at CAN IDs 0x03B, 0x3C9, 0x3CB and 0x3CD
-(current, voltage, state of charge, charge and discharge limits). **To verify by logging the
-car's own bus**: which message carries the charge limit, its units and scaling, and whether the
-message carries a checksum that has to be recalculated.
+The battery ECU's CAN messages are documented by the EAA-PHEV community from a 2006 Prius
+(details and sources in [PRIOR_WORK.md](PRIOR_WORK.md), section 3). **To verify on our car's
+own bus** before anything is built on them:
+
+| Item | Documented value |
+|---|---|
+| Bus | 500 kbit/s. The battery ECU is the last device and holds a 120 Ω termination. It broadcasts and does not need to receive. |
+| Frame 0x3CB, every 100 ms | Byte 0 discharge limit (A), byte 1 charge limit (A), byte 3 state of charge (0.5 % per count), bytes 4 and 5 temperatures, last byte checksum |
+| Charge limit | Seen from 0 to 125 A, normally 115 A, reduced at high state of charge |
+| Discharge limit | Seen from 46 to 105 A, reduced when cold and at low state of charge |
+| Frame 0x03B, every 8 ms | Pack current (0.1 A) and voltage |
+| Checksum | Sum of the ID bytes, data bytes and data length, modulo 256 |
+
+The owner's measured 110 A regen peak sits just under the 115 A the ECU normally reports. That
+is consistent with the car regenerating up to the reported limit, which is what the gateway
+relies on. It is not proof.
 
 ### 5.2 Phase 1 — OEM battery ECU kept, with a limit gateway
 
@@ -297,8 +326,9 @@ thermistors and to the current sensor. One thing is added: the gateway of sectio
 Requirements on the gateway:
 
 1. Two CAN ports. Battery ECU on one, the car on the other. Every frame forwarded both ways.
-2. Only the limit fields are changed, and only downward: the output is never higher than the
-   OEM ECU's own value.
+   The car-side port carries the 120 Ω termination the battery ECU used to provide.
+2. In frame 0x3CB the limits are only ever lowered: the output is never higher than the OEM
+   ECU's own value. State of charge is replaced with the master's figure. Nothing else is touched.
 3. **Fails silent, never fails open.** If the gateway or the master stops, it stops forwarding.
    The car then loses the battery ECU and faults, which is safe. Passing the OEM limit through
    unmodified after a failure would put 110 A into the cells.
@@ -306,11 +336,15 @@ Requirements on the gateway:
 
 What is still imperfect in this phase:
 
-- **State of charge.** The OEM ECU counts current against 6.5 Ah and assumes NiMH charging
-  losses, so its figure will be wrong and is expected to creep upward (**to verify**). With the
-  limits under the master's control this is a drivability and efficiency problem, not a safety
-  one: when the cells are full the charge limit is zero whatever the ECU believes. The gateway
-  can take over the state-of-charge field later.
+- **State of charge.** The OEM ECU counts current against 6.5 Ah, and at rest corrects itself
+  from a NiMH voltage table, so its own figure will be wrong for lithium (**to verify**). That
+  is why the gateway replaces it from the start: the car then holds the pack at the state of
+  charge the master reports, not at a NiMH voltage. Rewriting state of charge is the one change
+  the plug-in conversions of 2006 to 2010 are documented to have made successfully.
+- **OEM discharge limit.** The OEM ECU lowers its discharge limit when it believes state of
+  charge is low. If its internal figure drifts low on lithium, the car will lose assist even
+  though the cells are fine. If Stage 0B or Stage 3 shows this, the gateway takes over the
+  discharge limit completely instead of only lowering it.
 - **Overshoot.** The car regulates to the limit with some lag. How far regen overshoots a 20 A
   limit, and for how long, is measured in Stage 0B and sets the margin.
 - **Hard stop.** The master keeps an independent stop (pack contactor or interlock) for a cell
@@ -342,8 +376,8 @@ Each stage ends at a gate. Nothing moves to the next voltage level until the gat
 
 | Stage | Voltage | What is built and tested | Gate to pass |
 |---|---|---|---|
-| **0A. Vehicle baseline** (alongside Stage 1) | Stock car, logging only | Partly done: 270 V, 110 A, 10 to 30 s. Still needed: a raw CAN capture of the battery ECU messages over city, highway, hill and hard-braking drives; peak and RMS discharge current; pack temperatures; and the pack case, mounts, duct and connector dimensions. | The message and field carrying the charge limit are identified, with scaling. |
-| **0B. Limit gateway on the stock car** (alongside Stage 1) | Stock car, stock NiMH pack | Fit the gateway. First pass-through only. Then lower the charge limit in steps — 80, 50, 30, 20 A — on a closed course, logging regen current, voltage, brake behaviour and fault codes. | Regen current follows the limit, overshoot is known, braking stays normal, no fault codes. **This is the go or no-go for the 50S design.** |
+| **0A. Vehicle baseline** (alongside Stage 1) | Stock car, logging only | Partly done: 270 V, 110 A, 10 to 30 s. Still needed: a raw CAN capture of the battery ECU messages over city, highway, hill and hard-braking drives, checked against the documented layout in 5.1; peak discharge current at full throttle (others have logged up to 172 A, above the 120 A this pack is sized for); RMS current; pack temperatures; and the pack case, mounts, duct and connector dimensions. | The message and field carrying the charge limit are identified, with scaling. |
+| **0B. Limit gateway on the stock car** (alongside Stage 1) | Stock car, stock NiMH pack | Step 1, no wires cut: one CAN node sends a modified copy of frame 0x3CB straight after each original, the documented method. Lower the charge limit in steps — 80, 50, 30, 20 A — on a closed course, logging regen current, voltage, brake behaviour and fault codes. Step 2: the same with the two-port gateway in the battery ECU's CAN lines, then repeat for the discharge limit and for state of charge. | Regen current follows the limit, overshoot is known, braking stays normal, no fault codes. **This is the go or no-go for the 50S design.** |
 | **1. Cells and one module** | up to 16.8 V | Incoming inspection, single-cell characterisation, one 4S5P module, BMS protections, 0 °C charge inhibit, charging at 15 and 30 A, 120 A pulses, thermal behaviour. Procedure: [STAGE1_TEST_PROCEDURE.md](STAGE1_TEST_PROCEDURE.md). | The exit gate in the procedure. Charge limit figure chosen. |
 | **2. Module rev B and a short string** | 2 modules, 33.6 V | Module BMS board without a series switch, isolated link, cell-level fusing, final interconnect and holder. Two modules in series with the master, the gateway and a bench OEM battery ECU. Uses the 60 cells on hand. | Master sets the charge limit correctly from module data for every condition in 4.2; gateway fails silent. |
 | **3. Full pack on the bench** | 235 V | 14 modules in the OEM case, contactors, pre-charge, fuse, service disconnect, insulation monitoring, cooling with the OEM blower. Tested with a bidirectional high-voltage supply at 120 A discharge and the chosen charge limit. | Pack runs the drive profile, all pack-level protections demonstrated, insulation and hipot passed. |
@@ -425,6 +459,8 @@ Ordered by how much each one changes the design.
 | Risk | Consequence | How the plan handles it |
 |---|---|---|
 | The car does not honour a lowered charge limit, or faults | The 50S cannot be used at a practical pack size | Stage 0B tests it on the stock car before anything is built |
+| The approach is untried: builders with running lithium cars used cells rated for full regen | Unknown problems; no one to copy | Stage 0B first; Stage 1 charge data; a higher-charge-rate cell remains the fallback |
+| Peak discharge is above 120 A (172 A logged by others) | 34 A per cell at 5P, above the 25 A rating | Stage 0A measures it; gateway caps the discharge limit; Stage 0B checks the car obeys it |
 | Regen overshoots the limit | Cells briefly above their charge rating | Stage 0B measures overshoot; limit set with margin below the 30 A rating |
 | Gateway fails and passes the OEM limit through | 110 A into the cells | Fail-silent design; independent hard stop; demonstrated in Stage 2 |
 | Car charges past 4.20 V per cell | Overcharge, fire | Charge limit tapered to zero from cell voltage; independent hard stop at 4.25 V |

@@ -48,8 +48,11 @@ BASELINE DESIGN
   the high-voltage path.
 - A master controller works out the allowed charge and discharge current from module data.
 - A two-port CAN gateway sits between the OEM battery ECU and the car. It forwards everything
-  and replaces the charge limit with the lower of the OEM value and the master's value. It
+  except frame 0x3CB, in which it lowers the charge and discharge limits to the master's
+  values, replaces state of charge with the master's figure, and recalculates the checksum. It
   must fail silent, never fail open. It grows field by field into the full emulator.
+- 14 modules depends on the car following the rewritten state of charge; otherwise the OEM ECU
+  holds 56 cells near full. Fallback is 15 modules with a translator on the sense inputs.
 - Charge limit: the chosen figure (10 to 30 A) normally; tapered to zero as the highest cell
   approaches 4.15 V; zero below +2 C on the coldest cell; zero above 45 C; zero if any module
   board stops reporting.
@@ -77,13 +80,19 @@ PHYSICS THAT CONSTRAINS THE ARCHITECTURE - do not propose designs that ignore th
 NOT YET PROVEN
 - That the car honours a lowered charge limit without faults. Stage 0B tests this on the stock
   car with the stock pack. It is the go or no-go for using this cell.
-- Which CAN message and field carry the charge limit, its scaling, and any checksum. Community
-  sources point to IDs 0x03B, 0x3C9, 0x3CB, 0x3CD. Confirm from the car's own bus.
+- The CAN layout on our own car. Documented from a 2006 Prius (EAA-PHEV wiki): 500 kbit/s;
+  frame 0x3CB every 100 ms = discharge limit A, charge limit A, delta SOC, SOC in 0.5 %,
+  two temperatures, checksum; charge limit normally 115 A; checksum = sum of ID bytes, data
+  bytes and length, mod 256; battery ECU holds a bus termination.
+- Peak discharge current. Sized for 120 A; others have logged up to 172 A.
+- No prior build was found that uses a low-charge-rate cell and limits the car instead. Others
+  used cells rated for full regen. See docs/PRIOR_WORK.md.
 - How much fuel economy the reduced regen costs.
 
 STAGES
 0A. Vehicle baseline: raw CAN capture, discharge peaks, temperatures, pack envelope.
-0B. Limit gateway on the stock car: pass-through, then charge limit stepped down to 20 A.
+0B. Limit gateway on the stock car: first by re-sending a modified 0x3CB after each original
+    (no wires cut), then with the two-port gateway; charge limit stepped down to 20 A.
 1.  Cells and one module, up to 16.8 V.
 2.  Module rev B, two modules in series (33.6 V), master, gateway, bench OEM battery ECU.
 3.  Full pack on the bench, 235 V.
