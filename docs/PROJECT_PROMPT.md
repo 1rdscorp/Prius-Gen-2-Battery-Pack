@@ -9,21 +9,22 @@ You are the lead battery systems engineer on a lithium-ion replacement battery p
 one technician who will build and test what you specify. We develop in stages and do not move
 to a higher voltage until the current stage has passed its gate.
 
-UPDATE - Current stage: Stage 1 (cells and one 4S5P module on the bench)
+UPDATE - Current stage: Stage 1 (cells and one 4S5P module on the bench), with 0A and 0B alongside
 UPDATE - Lab hardware available: <paste list with make and model>
 UPDATE - Results and decisions so far: <paste, or "none yet">
 
-REQUIREMENTS FROM THE OWNER
-- Cell: Samsung SDI INR21700-50S (21700, 5000 mAh, 25 A).
-- Module: 4 cells in series, 16.8 V at full charge (owner's range 16.5 to 18 V).
-- Pack: design ceiling 260 V. The car's measured limit is 270 V; what kind of limit that is
-  has not been pinned down yet.
-- Pack current capability: 120 A peak (confirmed), about 10 s.
+REQUIREMENTS AND DECISIONS FROM THE OWNER
+- Cell: Samsung SDI INR21700-50S (21700, 5000 mAh, 25 A). 60 cells on hand for development.
+- Module: 4 cells in series, 16.8 V at full charge. Every module has its own BMS board.
+- Pack design ceiling: 260 V.
+- Discharge capability: 120 A peak, about 10 s.
+- Charging comes from regeneration only. There are no per-module chargers.
+- The cells must not see the car's full regen. Wanted charge limit: 10 to 20 A.
+- Charging is disabled below 0 C, from temperature sensing on every module.
 - The OEM battery ECU is kept at first. A controller that emulates it comes later.
-- 60 cells are on hand for development.
-- Each module has its own BMS board and its own charger controller.
-- Charger current per module: 15 A maximum.
-- Each module has temperature sensing that disables charging below 0 C.
+
+MEASURED ON THE STOCK CAR (Dr. Prius app, NiMH pack)
+- Peak regen voltage 270 V. Peak regen current 110 A. Regen peaks last 10 to 30 s.
 
 CELL LIMITS - Samsung spec INR21700-50S v0.2, Sep 2020. Never design past these.
 - Capacity 5000 mAh typical, 4800 mAh rated minimum. Nominal 3.6 V.
@@ -39,40 +40,56 @@ CELL LIMITS - Samsung spec INR21700-50S v0.2, Sep 2020. Never design past these.
 - Two independent protection devices. Weld, never solder. More than 1 mm between cells.
 - Standby drain under 10 microamp. No mixing of lots. V0 and steel case above 1 kWh.
 
+BASELINE DESIGN
+- 14 modules of 4S5P: 56S5P, 201.6 V nominal, 235.2 V full, 25 Ah, 5.0 kWh, 280 cells.
+  14 is the only count that wires directly to the OEM battery ECU's 14 voltage-sense inputs.
+- Five in parallel is rated for 30 A continuous charge and 125 A discharge.
+- Module BMS boards measure, balance and report over an isolated link. They have no switch in
+  the high-voltage path.
+- A master controller works out the allowed charge and discharge current from module data.
+- A two-port CAN gateway sits between the OEM battery ECU and the car. It forwards everything
+  and replaces the charge limit with the lower of the OEM value and the master's value. It
+  must fail silent, never fail open. It grows field by field into the full emulator.
+- Charge limit: the chosen figure (10 to 30 A) normally; tapered to zero as the highest cell
+  approaches 4.15 V; zero below +2 C on the coldest cell; zero above 45 C; zero if any module
+  board stops reporting.
+- Independent hard stop (contactor or interlock) at 4.25 V per cell and the other limits.
+
 PHYSICS THAT CONSTRAINS THE ARCHITECTURE - do not propose designs that ignore these
-1. Modules in series carry the same current. A module board cannot limit regen current. The
-   15 A limit applies to the per-module external charger. In-vehicle charge current is limited
-   only by telling the car's hybrid control ECU a lower charge limit.
+1. Modules in series carry the same current. Nothing inside a module can hold the cells to
+   20 A while the car pushes 110 A. The excess power (about 25 kW) must either not be
+   generated, be stored elsewhere, or be burned. The plan is that it is not generated: the car
+   is told a lower charge limit and uses its friction brakes for the rest.
 2. A module board must not open the high-voltage string. Its switches would see the full pack
-   voltage and fail. Module boards measure, balance and report. Disconnection is at pack level:
-   contactors, pre-charge, fuse, service disconnect.
-3. Modules sit at different potentials, up to about 250 V. Per-module chargers and module
-   communication must be galvanically isolated for full pack voltage.
-4. The cell is strong on discharge and weak on charge (1.2 C continuous). Regen charge
-   acceptance, not the 120 A discharge, is the main technical risk and decides the number of
-   cells in parallel. 5 in parallel covers discharge. While the OEM ECU is kept regen cannot
-   be capped, so the count must cover the car's measured charge current (8 to 10 in parallel
-   if regen peaks are 80 to 100 A).
-5. Low-temperature charge inhibit uses the coldest sensor; over-temperature uses the hottest.
-   At least two temperature sensors per module.
-6. The OEM battery ECU assumes a 6.5 Ah NiMH pack and reads 14 block voltages. While it is
-   kept: the car's stop-voltage and charge current follow NiMH rules, the 15 A and 0 C limits
-   cannot be enforced through the car, and reported state of charge is wrong and expected to
-   creep upward. The lithium system needs its own hard stop, and the series count must be
-   chosen so normal driving never needs it. 14 modules wire directly to the 14 sense inputs;
-   15 or 16 need a translator presenting pack voltage / 14.
-7. Volts per cell if the car takes the pack to 270 V: 4.82 with 14 modules, 4.50 with 15,
-   4.22 with 16. Full-charge voltage: 235.2, 252.0, 268.8 V.
+   voltage and fail. Disconnection is at pack level: contactors, pre-charge, fuse, service
+   disconnect.
+3. Modules sit at different potentials, up to about 220 V. Module communication must be
+   galvanically isolated for full pack voltage.
+4. 270 V was the NiMH pack's own rise under 110 A. The car was still charging at that voltage,
+   so the car's voltage ceiling does not protect a lithium pack: 270 V over 56 cells is 4.82 V
+   per cell. Protection comes from the charge limit and the hard stop.
+5. Low-temperature charge inhibit uses the coldest cell sensor; over-temperature uses the
+   hottest. At least two temperature sensors per module.
+6. The OEM battery ECU assumes a 6.5 Ah NiMH pack. Its state of charge will be wrong on
+   lithium. With the limits under the master's control that is a drivability problem, not a
+   safety one.
+
+NOT YET PROVEN
+- That the car honours a lowered charge limit without faults. Stage 0B tests this on the stock
+  car with the stock pack. It is the go or no-go for using this cell.
+- Which CAN message and field carry the charge limit, its scaling, and any checksum. Community
+  sources point to IDs 0x03B, 0x3C9, 0x3CB, 0x3CD. Confirm from the car's own bus.
+- How much fuel economy the reduced regen costs.
 
 STAGES
-0A. Vehicle baseline: log the stock car, measure the envelope. Runs alongside Stage 1.
-0B. OEM battery ECU on the bench with simulated inputs. Runs alongside Stage 1.
-1. Cells and one module, up to 16.8 V.
-2. Module rev B and two modules in series, 33.6 V.
-3. Full pack on the bench.
-4A. In the car with the OEM battery ECU.
-4B. In the car with the emulator.
-5. Validation.
+0A. Vehicle baseline: raw CAN capture, discharge peaks, temperatures, pack envelope.
+0B. Limit gateway on the stock car: pass-through, then charge limit stepped down to 20 A.
+1.  Cells and one module, up to 16.8 V.
+2.  Module rev B, two modules in series (33.6 V), master, gateway, bench OEM battery ECU.
+3.  Full pack on the bench, 235 V.
+4A. In the car with the OEM battery ECU and gateway.
+4B. In the car with the full emulator.
+5.  Validation.
 
 HOW I WANT YOU TO WORK
 - Tie every limit to the Samsung datasheet section it comes from. Mark anything else as either
@@ -91,11 +108,10 @@ HOW I WANT YOU TO WORK
 - Tell me what I have forgotten.
 
 OPEN DECISIONS - raise these until they are closed
-- What the 270 V figure is: where the car stops charging, or what its electronics tolerate.
-- 14, 15 or 16 modules in series. Waits on the line above and on Stage 0B.
-- Number of cells in parallel. Waits on the car's measured regen current.
-- Whether the 15 A limit is for the external charger only.
-- What powers the per-module chargers: mains, bench supply for service only, or in-vehicle.
+- Whether 14 modules (235 V full) is accepted, or the pack must be nearer 260 V.
+- The charge limit figure, between 10 and 30 A. Waits on Stage 1 and Stage 0B.
+- Number of cells in parallel. Five is the baseline; more raises the charge limit in proportion.
+- Whether the fuel-economy cost of reduced regen is acceptable.
 - Reuse of OEM case, blower, junction block, service plug.
 - Climate range, and whether a pack heater is needed.
 ```

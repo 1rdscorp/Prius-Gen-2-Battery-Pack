@@ -10,7 +10,7 @@ Background and reasoning: [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 2. Can a 4S5P module deliver 120 A within the cell's voltage and temperature limits, and for how long?
 3. How much charge current can a cell take in short pulses at mid state of charge? (This sizes regen later.)
 4. Does the BMS trip at every threshold we set?
-5. Does the charger hold 15 A and 16.8 V and terminate correctly?
+5. How does the module behave when charged at 15 A and at 30 A, the range the car's charge limit will be chosen from?
 6. Is charging blocked below 0 °C on the *coldest* cell, and does it come back cleanly?
 7. Is five in parallel enough, or do we need six?
 
@@ -41,7 +41,7 @@ Tick what the lab has and send the list back with make and model; the procedure 
 | # | Item | Minimum capability | Used in |
 |---|---|---|---|
 | 1 | Single-cell battery cycler, 4-wire holder | 0 to 5 V, charge 10 A, discharge 25 A, logging | B |
-| 2 | Programmable DC power supply, CC/CV | 20 V, 20 A | D, E, F |
+| 2 | Programmable DC power supply, CC/CV | 20 V, 30 A | D, E, F |
 | 3 | DC electronic load with list/pulse mode | 20 V, 150 A, 2.5 kW | E, F |
 | 4 | AC 1 kHz battery impedance meter | 0.1 mΩ resolution (6.2) | A, C |
 | 5 | Multimeter | 1 mV resolution at 20 V (6.2) | all |
@@ -57,7 +57,6 @@ Tick what the lab has and send the list back with make and model; the procedure 
 | 15 | Fire-resistant test enclosure, fume extraction, emergency stop | — | all |
 | 16 | BMS for 4 cells in series (evaluation board of the monitor IC intended for the pack, or an off-the-shelf smart BMS for a first pass) | configurable thresholds, at least 2 thermistor inputs | D to G |
 | 17 | Bench contactor, 12 V coil | 200 A DC | E, F |
-| 18 | Charger controller under evaluation | 16.8 V, 15 A, enable input | E |
 
 Materials: the 60 cells on hand (5 for characterisation, 20 for this module, 20 for a second
 module in Stage 2, 15 spare); V0-rated cell holders with at least 1 mm
@@ -71,10 +70,10 @@ lugs; four 10 kΩ NTC thermistors; a few scrap cells for weld practice.
 
 | Parameter | Cell datasheet | Module absolute limit | Stage 1 setting |
 |---|---|---|---|
-| Charge voltage | 4.20 V (3.4) | 16.80 V | Charger CV 16.80 V |
+| Charge voltage | 4.20 V (3.4) | 16.80 V | Bench supply CV 16.80 V |
 | Over-voltage trip | — | — | 4.25 V per cell, 2 s; release 4.15 V |
 | Discharge cut-off | 2.5 V (3.9) | 10.0 V | Trip 2.80 V per cell, 2 s; release 3.0 V |
-| Charge current | 6 A continuous (3.8) | 30 A | Charger 15.0 A; over-current trip 18 A, 2 s |
+| Charge current | 6 A continuous (3.8) | 30 A | Bench supply 15 A, and 30 A in E7 and F6b; over-current trip 33 A, 2 s |
 | Discharge current | 25 A continuous (3.7) | 125 A | Trip 130 A after 10 s; 150 A after 1 s; short-circuit trip at 250 A or above, as fast as the BMS allows |
 | Charge, low temperature | 0 °C (3.15) | — | Inhibit when the colder of the two cell sensors (T1, T2) is below +2 °C; release at +5 °C |
 | Charge, high temperature | 60 °C; release below 45 °C (3.15); guideline 50 °C | — | Inhibit when the hotter cell sensor is above 45 °C; release at 40 °C |
@@ -117,18 +116,19 @@ not used in the module afterwards.
 | B3 | Rated charge: 6 A to 4.20 V, hold until 100 mA (7.2). Rest 30 min. | Time, Ah in, peak temperature | About 100 min (3.6) |
 | B4 | Rated discharge: 10 A to 2.5 V (7.4). Rest 30 min. | Ah out, peak temperature | 4800 mAh or more (7.4) |
 | B5 | DC resistance: bring the cell to 50 % charge, rest 1 h. Apply 10 s discharge pulses at 5, 10 and 24 A with 5 min rest between. Repeat at 20 % and 80 % charge. | Voltage just before, and at 0.1, 2 and 10 s | No limit; this is design data |
-| B6 | Charge acceptance: at 30, 50, 70 and 80 % charge apply 10 s charge pulses at 3, 6 and 10 A, 5 min rest between. Stop a pulse if voltage reaches 4.20 V. | Peak voltage, temperature | Design data: the highest pulse current at each state of charge that stays at or under 4.20 V |
+| B6 | Charge acceptance: at 30, 50, 70 and 80 % charge apply charge pulses at 3, 4, 6 and 10 A, each for 10 s and then for 30 s, 5 min rest between. Stop a pulse if voltage reaches 4.20 V. | Peak voltage, temperature | Design data: the highest pulse current at each state of charge and duration that stays at or under 4.20 V |
 | B7 | Sustained high rate: from full, discharge at 24 A in free air. Stop at 2.5 V **or 75 °C**, whichever comes first. | Ah out, time, temperature curve, which limit ended the test | Design data. Expect the temperature limit to be close. |
 | B8 | Hybrid micro-cycle from 50 % charge: 24 A discharge 10 s, rest 10 s, 6 A charge 40 s, rest 10 s. Repeat for 60 min. This is charge-neutral, about 10 A RMS. | Voltage window, temperature until it levels off | Voltage stays inside 2.8 to 4.20 V; temperature levels off below 60 °C |
 | B9 | Repeat B2 on all five cells. | Ah out | Within 2 % of the first B2 result |
 
-B6 is the first evidence on regen, and it matters more now that the OEM battery ECU is kept and
-regen cannot be capped. The 10 A figure in the datasheet is defined for step charging (3.8), so
+B6 is the data the car's charge limit is chosen from. The owner measured regen peaks lasting 10
+to 30 s, which is why both durations are tested. 3, 4 and 6 A per cell are 15, 20 and 30 A for
+five in parallel. The 10 A figure in the datasheet is defined for step charging (3.8), so
 results above 6 A are our own data, not a Samsung rating. No test in this procedure charges a
 cell above 10 A.
 
 When the Stage 0A vehicle log exists, B8 is replaced by the logged pack current divided by five,
-with any charge current above 10 A per cell clipped to 10 A and reported.
+with the charge current clipped to the planned limit (no more than 6 A per cell).
 
 ## Phase C — Module build (T builds, E inspects)
 
@@ -146,7 +146,7 @@ with any charge current above 10 A per cell clipped to 10 A and reported.
 | C10 | Measure each group voltage, module voltage, and module AC impedance terminal to terminal. | Groups within 5 mV. Impedance 14 mΩ or less; the cells account for at most 11.2 mΩ (calculated), so the interconnect should add under 3 mΩ |
 | C11 | Photograph the module and record which cell is in which position. | — |
 
-## Phase D — BMS and charger on a cell simulator, no cells connected (E)
+## Phase D — BMS on a cell simulator, no cells connected (E)
 
 Thresholds are proven here, on a resistor ladder or four floating supplies, so that no real
 cell is ever pushed past its limit to test protection.
@@ -162,22 +162,22 @@ cell is ever pushed past its limit to test protection.
 | D7 | Pass current through the BMS current sensor from the supply into the load. Compare with the shunt at 5, 15, 50 and 120 A. | Within 1 % or 0.2 A |
 | D8 | Step the current above each over-current setting. Capture trip time on the oscilloscope. | Trips at the set level and delay |
 | D9 | Check the short-circuit trip by signal injection at the current-sense input, per the BMS maker's method. | Trips; time recorded |
-| D10 | Charger alone into the electronic load in constant-voltage mode at 13 V, then raise the load voltage toward 16.8 V. | Current 15.0 A, never above 15.5 A; voltage limit 16.80 V ± 0.5 %; output stops when the enable input is removed |
+| D10 | Bench supply into the electronic load held at 13 V. Set the current limit to 15.0 A and then 30.0 A, and the voltage limit to 16.80 V; check each against the shunt and multimeter. | Current within 1 %; voltage 16.80 V ± 0.5 % |
 
 ## Phase E — Module functional tests (E and T)
 
-Connect the BMS to the module. The BMS fault output drives the bench contactor and the charger
-enable input. The emergency stop is in the contactor coil supply.
+Connect the BMS to the module. The BMS fault output drives the bench contactor, which sits
+between the module and both the supply and the load. The emergency stop is in the contactor coil supply.
 
 | Step | Action | Accept |
 |---|---|---|
 | E1 | Compare BMS readings with the multimeter and thermocouples on the real module. | Cells within 5 mV, temperatures within 2 °C |
-| E2 | Over-voltage on real cells, shifted threshold: set the trip to 4.00 V, charge at 5 A until it trips, confirm the contactor opens and the charger stops. **Restore 4.25 V** and confirm by reading the setting back. | Trips at 4.00 V ± 20 mV |
+| E2 | Over-voltage on real cells, shifted threshold: set the trip to 4.00 V, charge at 5 A until it trips, confirm the contactor opens and charge current falls to zero. **Restore 4.25 V** and confirm by reading the setting back. | Trips at 4.00 V ± 20 mV |
 | E3 | Under-voltage, shifted threshold: set the trip to 3.50 V, discharge at 10 A until it trips. **Restore 2.80 V** and read back. | Trips at 3.50 V ± 20 mV |
 | E4 | Full charge with the bench supply: 15 A to 16.80 V, terminate at 1.25 A. | Record time, Ah in, temperature rise, cell spread at the end. Spread 20 mV or less |
 | E5 | Capacity at low rate. For E5 and E6 only, set the under-voltage trip to 2.55 V with the shortest delay, so the BMS ends the discharge at the datasheet cut-off. Discharge at 5 A until it trips. Recharge as E4. | 24.5 Ah or more |
 | E6 | Capacity at 50 A (10 A per cell) until the BMS trips. Recharge. **Restore 2.80 V, 2 s** and read back. | 24.0 Ah or more |
-| E7 | Repeat E4 with the charger controller in place of the bench supply. | Same result as E4; current never above 15.5 A; terminates; timer stops a charge that is forced to run long |
+| E7 | Repeat E4 at 30 A (6 A per cell, the datasheet continuous figure). | Record time, Ah in, temperature rise, cell spread. Hottest cell stays below 45 °C |
 | E8 | Low-temperature inhibit, simulated: with the module at room temperature and charging at 15 A, swap T2 for the decade box and sweep from +10 °C down to -5 °C and back. | Charging stops at +2 °C, restarts at +5 °C |
 | E9 | Low-temperature inhibit, real, starting cold: module at 50 % charge in the chamber at -5 °C until the centre-cell thermocouple is within 1 °C of the chamber (allow at least 3 h, per the soak time in 7.6). Request a charge. | No charge current flows |
 | E10 | Warm the chamber slowly, about 5 °C per hour, with the charge request held. | Charging starts only when **every** cell thermocouple reads 0 °C or more. Record every sensor at that moment |
@@ -200,6 +200,7 @@ Thermal camera on the module for every test in this phase. Start each test at 23
 | F4 | Repeat F3 with a fan across the module. | Same | Design data for cooling |
 | F5 | Hybrid micro-cycle from 50 % charge: 120 A discharge 10 s, rest 5 s, 15 A charge 80 s, rest 5 s. Charge-neutral, about 40 A RMS. Run 60 min in still air. | Voltage window, all temperatures until level | Voltage inside limits; hottest cell levels off below 60 °C |
 | F6 | Repeat F5 with the fan. | Same | Same, with margin recorded |
+| F6b | Repeat F5 and F6 with the charge step at 30 A for 40 s in place of 15 A for 80 s. Charge-neutral, about 55 A RMS. | Same | Same |
 | F7 | Discharge over-current on the real module: step the load to 135 A and hold. | Trip time | Contactor opens at about 10 s |
 | F8 | After F1 to F7: repeat E5. | Ah | Within 2 % of the first E5 |
 
@@ -212,7 +213,7 @@ thermally comfortable in hybrid duty. If the hottest cell in F6 does not settle 
 | Step | Action | Accept |
 |---|---|---|
 | G1 | With the module at 50 %, discharge one group alone by 0.5 Ah through a resistor. Charge as E4 with balancing on. Repeat charges until the spread is under 10 mV. | Record hours of balancing needed; this gives the real balancing current |
-| G2 | With the BMS and charger in their lowest-power state, measure the current each draws from the module. | Record. Samsung's figure is under 10 µA after shutdown (guideline 2.6.1); anything above 100 µA needs a design change |
+| G2 | With the BMS in its lowest-power state, measure the current it draws from the module. | Record. Samsung's figure is under 10 µA after shutdown (guideline 2.6.1); anything above 100 µA needs a design change |
 | G3 | Leave the module at 50 % for 7 days, disconnected. Log each group voltage at 0, 24 h and 7 days. | No group falls more than 5 mV further than the others |
 
 ## 4. Exit gate
@@ -223,7 +224,7 @@ Stage 1 is complete when all of the following are true and written up:
 - [ ] Sample cells meet 4900 mAh at 1 A and 4800 mAh at 10 A.
 - [ ] Module built, impedance within the C10 limit.
 - [ ] Every protection in section 3 demonstrated in Phase D, and the shifted-threshold checks passed in Phase E with settings restored.
-- [ ] Charger holds 15 A and 16.8 V and terminates.
+- [ ] Full charges at 15 A and 30 A recorded; charge ends at 16.80 V and 1.25 A.
 - [ ] No charge current observed with any cell below 0 °C in E9 to E11.
 - [ ] 120 A pulse data at three states of charge.
 - [ ] Time-to-limit at sustained 120 A, with and without airflow.
@@ -233,12 +234,12 @@ Stage 1 is complete when all of the following are true and written up:
 
 Decisions the report must make for Stage 2:
 
-1. Number of cells in parallel, taken together with the car's measured charge current from Stage 0A.
+1. Number of cells in parallel, taken together with the Stage 0B result.
 2. Operating voltage window per cell.
-3. Regen pulse limit per cell as a function of state of charge and temperature.
+3. The charge limit for the car, between 10 and 30 A, and how it tapers with cell voltage and temperature.
 4. Thermistor count and positions.
 5. Bus bar and weld design changes.
-6. Which monitor IC and which charger controller go on the rev B board.
+6. Which monitor IC goes on the rev B board.
 
 ## 5. Results summary (fill in)
 
@@ -248,7 +249,7 @@ Decisions the report must make for Stage 2:
 | Cell capacity at 10 A (mean of 5) | ≥ 4800 mAh | | |
 | Cell AC impedance (lot median) | ≤ 14 mΩ | | |
 | Cell DC resistance, 10 s, 50 % | design data | | |
-| Highest 10 s charge pulse at 50 % / 80 % staying ≤ 4.20 V | design data | | |
+| Highest 10 s / 30 s charge pulse at 50 % and 80 % staying ≤ 4.20 V | design data | | |
 | Cell peak temperature, 24 A sustained | ≤ 75 °C | | |
 | Module capacity at 5 A | ≥ 24.5 Ah | | |
 | Module capacity at 50 A | ≥ 24.0 Ah | | |
@@ -256,8 +257,8 @@ Decisions the report must make for Stage 2:
 | Module sag at 120 A, 10 s, 50 % | estimate 1.3 to 2.0 V | | |
 | Time to 60 °C at sustained 120 A, still air | about 5 min | | |
 | Hottest cell, micro-cycle, still air / fan | < 60 °C | | |
-| Charger current regulation | 15.0 A, max 15.5 A | | |
+| Hottest cell during a 30 A charge | < 45 °C | | |
 | Cold charge inhibit / release (sensor) | +2 °C / +5 °C | | |
 | Coldest cell when charging resumed | ≥ 0 °C | | |
 | Balancing current | design data | | |
-| Standby drain, BMS / charger | record | | |
+| Standby drain, BMS | record | | |
