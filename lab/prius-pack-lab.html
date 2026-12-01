@@ -1,0 +1,655 @@
+<title>Prius Pack Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a bench. 3D pack on the left of the bench, controls beside it, verdict and traces below. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#e9edf1; --line:#d5dbe2;
+  --fg:#16202b; --muted:#566475;
+  --accent:#c2410c; --accent-fg:#ffffff;
+  --stage:#dfe5ec; --stage-line:#8795a6; --tray:#b9c3ce;
+  --ok:#0b7a1e; --warn:#8a5200; --bad:#c62828;
+  --ok-bg:#e3f4e6; --warn-bg:#fff1d6; --bad-bg:#fde4e4;
+  --s1:#257de0; --s2:#f47230; --grid:#e3e8ee;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d; --surface:#18212b; --surface-2:#212c38; --line:#2f3c4a;
+    --fg:#e8edf2; --muted:#9aa8b8;
+    --accent:#ff7a3d; --accent-fg:#1a0d05;
+    --stage:#0c1118; --stage-line:#5d6c7d; --tray:#3a4856;
+    --ok:#4cc764; --warn:#e7b24a; --bad:#ff7b72;
+    --ok-bg:#12301a; --warn-bg:#3a2c0c; --bad-bg:#3d1716;
+    --s1:#338ced; --s2:#e76624; --grid:#25313d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d; --surface:#18212b; --surface-2:#212c38; --line:#2f3c4a;
+  --fg:#e8edf2; --muted:#9aa8b8;
+  --accent:#ff7a3d; --accent-fg:#1a0d05;
+  --stage:#0c1118; --stage-line:#5d6c7d; --tray:#3a4856;
+  --ok:#4cc764; --warn:#e7b24a; --bad:#ff7b72;
+  --ok-bg:#12301a; --warn-bg:#3a2c0c; --bad-bg:#3d1716;
+  --s1:#338ced; --s2:#e76624; --grid:#25313d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600}
+h3{font-size:13px;font-weight:600}
+.lede{color:var(--muted);max-width:68ch;margin:4px 0 0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.presets span{color:var(--muted);font-size:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.bench{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 330px;
+  grid-template-areas:"stage controls" "tiles controls" "checks controls" "charts charts" "notes notes"}
+.stage{grid-area:stage} .controls{grid-area:controls} .tiles{grid-area:tiles}
+.checks{grid-area:checks} .charts{grid-area:charts} .notes{grid-area:notes}
+.bench>*{min-width:0}
+@media (max-width:980px){
+  .bench{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tiles" "controls" "checks" "charts" "notes"}
+}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+
+/* 3D stage */
+.stage{display:flex;flex-direction:column;overflow:hidden}
+.view{position:relative;background:var(--stage);height:420px;touch-action:none;cursor:grab}
+.view:active{cursor:grabbing}
+.view canvas{display:block;width:100%;height:100%}
+@media (max-width:980px){.view{height:320px}}
+.hud{position:absolute;display:flex;gap:6px;align-items:center}
+.hud.tl{top:10px;left:10px} .hud.tr{top:10px;right:10px} .hud.bl{bottom:10px;left:10px;right:10px;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:5px 10px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
+.icon{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1}
+.scale{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px}
+.scale i{display:block;width:110px;height:8px;border-radius:4px}
+.hint{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--muted)}
+.play{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.play button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:6px 14px;min-width:74px}
+.play input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.play .num{min-width:92px;text-align:right;font-size:12px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.live div{background:var(--surface);padding:8px 14px}
+.live b{display:block;font-family:var(--mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.live span{font-size:11px;color:var(--muted)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);overflow:hidden}
+.tiles div{background:var(--surface);padding:12px 14px}
+.tiles b{display:block;font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.tiles span{display:block;font-size:11px;color:var(--muted)}
+.tiles small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* controls */
+.controls{padding:14px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.group{display:flex;flex-direction:column;gap:10px}
+.group+.group{border-top:1px solid var(--line);padding-top:12px}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}
+.field label{font-size:12.5px}
+.field output{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:2px 0 0}
+.field select,.field input[type=number]{grid-column:1/-1;width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--fg)}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12.5px}
+.check input{accent-color:var(--accent);margin-top:2px}
+details summary{cursor:pointer;font-size:12.5px;font-weight:600}
+details .group{margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--fg);padding:8px}
+.fine{font-size:11.5px;color:var(--muted);margin:0}
+
+/* checks */
+.checks{padding:14px}
+.checks header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.verdict{font-family:var(--mono);font-size:12px}
+.stop{border:1px solid var(--bad);background:var(--bad-bg);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+table{border-collapse:collapse;width:100%}
+.checks td{padding:7px 8px 7px 0;border-top:1px solid var(--line);vertical-align:top;font-size:13px}
+.checks td small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.checks td:first-child{width:1%}
+.checks td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.scroll{overflow-x:auto}
+
+/* charts */
+.charts{padding:14px;position:relative}
+.charts>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+@media (max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.chart h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.legend{display:flex;gap:12px;font-family:var(--body);font-weight:400;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;border-radius:1px}
+.chart canvas{display:block;width:100%;height:170px;margin-top:6px;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--surface);border-radius:7px;padding:6px 9px;font-family:var(--mono);font-size:11.5px;line-height:1.5;white-space:nowrap;z-index:5}
+.charts details{margin-top:14px}
+.dt td,.dt th{font-family:var(--mono);font-size:11.5px;text-align:right;padding:4px 10px 4px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt th{color:var(--muted);font-weight:400;border-top:0}
+
+.notes{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px}
+.notes ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px}
+.notes li{margin:3px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2004 Prius · Samsung INR21700-50S</div>
+    <h1>Prius Pack Lab</h1>
+    <p class="lede">Build the pack, drive it through a cycle, and see which limits it breaks. This is a first-order model on datasheet figures and stated assumptions. It shows where a design fails on paper; it does not replace the bench tests.</p>
+  </header>
+
+  <div class="presets" id="presets"><span>Try</span></div>
+
+  <div class="bench">
+    <section class="panel stage">
+      <div class="view" id="view">
+        <canvas id="gl" aria-label="3D view of the battery pack. Drag to rotate."></canvas>
+        <div class="hud tl">
+          <div class="seg" role="group" aria-label="Colour cells by">
+            <button id="mTemp" aria-pressed="true">Temperature</button>
+            <button id="mVolt" aria-pressed="false">Cell voltage</button>
+          </div>
+        </div>
+        <div class="hud tr">
+          <button class="icon" id="zin" aria-label="Zoom in">+</button>
+          <button class="icon" id="zout" aria-label="Zoom out">−</button>
+        </div>
+        <div class="hud bl">
+          <div class="scale"><span class="num" id="scLo"></span><i id="scBar"></i><span class="num" id="scHi"></span></div>
+          <div class="hint" id="fitHint"></div>
+        </div>
+      </div>
+      <div class="play">
+        <button id="playBtn">Play</button>
+        <input type="range" id="scrub" min="0" max="100" value="100" aria-label="Time in the drive">
+        <span class="num" id="tLabel"></span>
+      </div>
+      <div class="live" id="live"></div>
+    </section>
+
+    <section class="panel tiles" id="tiles"></section>
+
+    <aside class="panel controls" id="controls"></aside>
+
+    <section class="panel checks">
+      <header><h2>Limits check</h2><span class="verdict" id="verdict"></span></header>
+      <div id="stop"></div>
+      <div class="scroll"><table id="checkTable"></table></div>
+    </section>
+
+    <section class="panel charts" id="charts">
+      <header><h2>Traces through the drive</h2><span class="fine">Hover to read values. Click to move the 3D view to that moment.</span></header>
+      <div class="cgrid" id="cgrid"></div>
+      <div class="tip" id="tip" hidden></div>
+      <details><summary>Data table, one row per minute</summary><div class="scroll"><table class="dt" id="dataTable"></table></div></details>
+    </section>
+
+    <section class="panel notes">
+      <div>
+        <h2>What the model does</h2>
+        <ul>
+          <li>Every cell is a voltage source with a series resistance. Open-circuit voltage follows a generic NCA curve; resistance rises as the cell gets cold.</li>
+          <li>Each module is one thermal mass, heated by I²R and cooled toward ambient. Modules in the middle of the pack cool less.</li>
+          <li>The car asks for a current. With the gateway on, charge and discharge are capped at your limits, charging is cut so no cell passes 4.15 V, and charging stops below +2 °C and above 45 °C.</li>
+          <li>The car nudges current to hold the state of charge you set.</li>
+          <li>The run stops if a cell passes 4.25 V, drops under 2.5 V or reaches 70 °C, as the pack's own hard stop would.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What it leaves out</h2>
+        <ul>
+          <li>The drive cycles are invented shapes scaled to your peak currents. Paste a logged drive under Custom log to use real data.</li>
+          <li>Resistance, heat capacity and cooling are assumed values until Stage 1 measures them. Change them under Cell model.</li>
+          <li>No cell-to-cell differences, ageing, lithium plating, balancing or bus-bar heating.</li>
+          <li>The stock battery ECU's own state-of-charge behaviour is not modelled.</li>
+          <li>The case outline is the OEM module stack, about 550 × 285 × 106 mm, unverified. The fit test places upright cells in rectangular modules only.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Limits used</h2>
+        <ul>
+          <li>Samsung spec v0.2: charge 6 A continuous and 10 A step (3.8); discharge 25 A, or 45 A with an 80 °C cut (3.7); 4.20 V and 2.5 V (3.4, 3.9); charge 0 to 60 °C (3.15).</li>
+          <li>Owner's measurements: 110 A regen for 10 to 30 s, 270 V peak on the stock pack; design ceiling 260 V.</li>
+          <li>Reported by others, unverified: the car faults near 175 V; discharge peaks up to 172 A.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/* ---------- controls ---------- */
+const GROUPS = [
+  {title:"Pack", fields:[
+    {id:"mods", label:"Modules in series (4 cells each)", min:12, max:18, step:1, val:14, unit:""},
+    {id:"par", label:"Cells in parallel", min:3, max:12, step:1, val:5, unit:""},
+    {id:"cool", label:"Cooling", type:"select", val:"fan", opts:[["still","Still air"],["fan","Fan (OEM blower)"]]}
+  ]},
+  {title:"Car", fields:[
+    {id:"scen", label:"Drive", type:"select", val:"city", opts:[["city","City stop and go, heavy"],["downhill","Long downhill"],["accel","Repeated hard launches"],["highway","Highway with passing"],["custom","Custom log"]]},
+    {id:"pd", label:"Peak discharge the car asks for", min:60, max:200, step:2, val:120, unit:" A"},
+    {id:"pr", label:"Peak regen the car offers", min:20, max:130, step:2, val:110, unit:" A"},
+    {id:"tamb", label:"Air and starting temperature", min:-20, max:45, step:1, val:25, unit:" °C"},
+    {id:"soc0", label:"Starting state of charge", min:20, max:95, step:1, val:60, unit:" %"},
+    {id:"dur", label:"Length of drive", type:"select", val:"30", opts:[["10","10 minutes"],["30","30 minutes"],["60","60 minutes"]]}
+  ]},
+  {title:"Protection", fields:[
+    {id:"gw", label:"Limits sent to the car (CAN gateway)", type:"check", val:true},
+    {id:"ccl", label:"Charge limit", min:5, max:60, step:1, val:20, unit:" A"},
+    {id:"cdl", label:"Discharge limit", min:60, max:200, step:2, val:120, unit:" A"},
+    {id:"soct", label:"State of charge the car holds", min:30, max:80, step:1, val:55, unit:" %"}
+  ]}
+];
+const ADV = [
+  {title:"Case", note:"Set these to your measured case.", fields:[
+    {id:"envL", label:"Length, mm", val:550},{id:"envW", label:"Width, mm", val:285},
+    {id:"envH", label:"Height, mm", val:106},{id:"pitch", label:"Cell pitch, mm", val:22.5}
+  ]},
+  {title:"Cell model", note:"Replace with Stage 1 results.", fields:[
+    {id:"r0", label:"DC resistance at 25 °C, mΩ", val:18},{id:"cth", label:"Heat capacity, J/K", val:66},
+    {id:"hStill", label:"Cooling, still air, W/K", val:0.05},{id:"hFan", label:"Cooling, fan, W/K", val:0.20}
+  ]}
+];
+const PRESETS = [
+  {name:"Plan baseline", set:{mods:14,par:5,cool:"fan",scen:"city",pd:120,pr:110,tamb:25,soc0:60,dur:"30",gw:true,ccl:20,cdl:120,soct:55}},
+  {name:"Stock car, no limit", set:{mods:14,par:5,cool:"fan",scen:"city",pd:120,pr:110,tamb:25,soc0:60,dur:"30",gw:false,ccl:20,cdl:120,soct:55}},
+  {name:"Cold morning, −5 °C", set:{mods:14,par:5,cool:"fan",scen:"city",pd:120,pr:110,tamb:-5,soc0:60,dur:"30",gw:true,ccl:20,cdl:120,soct:55}},
+  {name:"172 A launches", set:{mods:14,par:5,cool:"fan",scen:"accel",pd:172,pr:110,tamb:25,soc0:60,dur:"30",gw:true,ccl:20,cdl:172,soct:55}},
+  {name:"Long downhill", set:{mods:14,par:5,cool:"fan",scen:"downhill",pd:120,pr:110,tamb:25,soc0:70,dur:"30",gw:true,ccl:20,cdl:120,soct:55}},
+  {name:"15 modules, 6 parallel", set:{mods:15,par:6,cool:"fan",scen:"city",pd:120,pr:110,tamb:25,soc0:60,dur:"30",gw:true,ccl:24,cdl:120,soct:55}}
+];
+
+function buildControls(){
+  const root = $("controls"); let h = "";
+  const fieldHtml = f => {
+    if (f.type === "select") return `<div class="field"><label for="${f.id}">${f.label}</label><span></span><select id="${f.id}">${f.opts.map(o=>`<option value="${o[0]}"${o[0]===f.val?" selected":""}>${o[1]}</option>`).join("")}</select></div>`;
+    if (f.type === "check") return `<label class="check"><input type="checkbox" id="${f.id}"${f.val?" checked":""}><span>${f.label}</span></label>`;
+    return `<div class="field"><label for="${f.id}">${f.label}</label><output id="${f.id}Out" for="${f.id}"></output><input type="range" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.val}"></div>`;
+  };
+  GROUPS.forEach(g => { h += `<div class="group"><h2>${g.title}</h2>${g.fields.map(fieldHtml).join("")}</div>`; });
+  ADV.forEach(g => {
+    h += `<details class="group"><summary>${g.title}</summary><div class="group"><p class="fine">${g.note}</p><div class="two">` +
+      g.fields.map(f => `<div class="field"><label for="${f.id}">${f.label}</label><span></span><input type="number" id="${f.id}" value="${f.val}" step="any"></div>`).join("") + `</div></div></details>`;
+  });
+  h += `<details class="group"><summary>Custom log</summary><div class="group"><p class="fine">One line per sample: seconds, amps. Positive is discharge, negative is regen. Choose Custom log under Drive. The log repeats to fill the drive.</p><textarea id="log" spellcheck="false" placeholder="0, 0&#10;5, 95&#10;12, 14&#10;40, -110&#10;62, 0"></textarea></div></details>`;
+  root.innerHTML = h;
+  root.addEventListener("input", () => { markPreset(null); refresh(); });
+  const pr = $("presets");
+  PRESETS.forEach((p,i) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = p.name; b.setAttribute("aria-pressed", i===0 ? "true" : "false");
+    b.addEventListener("click", () => { applyPreset(p); markPreset(b); refresh(); });
+    pr.appendChild(b);
+  });
+}
+function markPreset(btn){ document.querySelectorAll("#presets .chip").forEach(b => b.setAttribute("aria-pressed", b===btn ? "true" : "false")); }
+function applyPreset(p){ for (const k in p.set){ const el = $(k); if (el.type === "checkbox") el.checked = p.set[k]; else el.value = p.set[k]; } }
+function readCfg(){
+  const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+  const c = {mods:n("mods"), par:n("par"), cool:$("cool").value, scen:$("scen").value, pd:n("pd"), pr:n("pr"), tamb:n("tamb"), soc0:n("soc0"),
+    dur:n("dur")*60, gw:$("gw").checked, ccl:n("ccl"), cdl:n("cdl"), soct:n("soct"),
+    envL:Math.max(50,n("envL")), envW:Math.max(50,n("envW")), envH:Math.max(20,n("envH")), pitch:clamp(n("pitch"),21.3,40),
+    r0:Math.max(1,n("r0"))/1000, cth:Math.max(5,n("cth")), hStill:Math.max(0.001,n("hStill")), hFan:Math.max(0.001,n("hFan")), log:$("log").value};
+  GROUPS.forEach(g => g.fields.forEach(f => { if (!f.type) $(f.id+"Out").textContent = $(f.id).value + f.unit; }));
+  $("ccl").disabled = $("cdl").disabled = !c.gw;
+  return c;
+}
+
+/* ---------- cell and car model ---------- */
+const OCV = [[0,3.00],[5,3.28],[10,3.42],[20,3.55],[30,3.62],[40,3.68],[50,3.75],[60,3.84],[70,3.93],[80,4.02],[90,4.10],[100,4.20]];
+const RF = [[-20,3.0],[-10,2.2],[0,1.6],[10,1.25],[25,1.0],[40,0.9],[60,0.85]];
+function interp(tab, x){
+  if (x <= tab[0][0]) return tab[0][1];
+  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const a = tab[i-1], b = tab[i]; return a[1] + (b[1]-a[1])*(x-a[0])/(b[0]-a[0]); }
+  return tab[tab.length-1][1];
+}
+function parseLog(txt){
+  const pts = [];
+  txt.split(/\n/).forEach(l => { const m = l.split(/[,;\t ]+/).filter(Boolean).map(Number); if (m.length >= 2 && isFinite(m[0]) && isFinite(m[1])) pts.push([m[0], m[1]]); });
+  pts.sort((a,b) => a[0]-b[0]);
+  return pts.length >= 2 ? pts : null;
+}
+function demandFn(c){
+  const D = c.pd, R = c.pr;
+  const seg = (period, s) => t => { const x = t % period; for (const p of s) if (x < p[0]) return p[1]; return 0; };
+  if (c.scen === "custom") {
+    const pts = parseLog(c.log);
+    if (pts) { const T = pts[pts.length-1][0] || 1; return t => { const x = t % T; let v = pts[0][1]; for (const p of pts) { if (p[0] <= x) v = p[1]; else break; } return v; }; }
+  }
+  if (c.scen === "downhill") return seg(60, [[30,-R],[45,-0.4*R],[50,0.3*D],[60,4]]);
+  if (c.scen === "accel") return seg(60, [[10,D],[30,20],[40,-R],[60,5]]);
+  if (c.scen === "highway") return seg(180, [[150,18],[158,0.7*D],[172,18],[180,-0.3*R]]);
+  return seg(120, [[8,0.8*D],[40,12],[52,-0.7*R],[70,0],[76,D],[100,15],[115,-R],[120,0]]);
+}
+function moduleCooling(M){
+  const k = [];
+  for (let m = 0; m < M; m++) { const d = M > 1 ? Math.abs(m - (M-1)/2) / ((M-1)/2) : 1; k.push(0.75 + 0.35*d); }
+  return k;
+}
+function simulate(c){
+  const M = c.mods, Ns = M*4, Np = c.par, dt = 0.5, N = Math.round(c.dur/dt);
+  const cap = 5.0*Np, hA = c.cool === "fan" ? c.hFan : c.hStill, kc = moduleCooling(M), rint = Ns*0.0003;
+  const dem = demandFn(c), n = Math.floor(N/2)+1;
+  const o = {n:0, t:new Float32Array(n), idem:new Float32Array(n), i:new Float32Array(n), icell:new Float32Array(n), vmax:new Float32Array(n), vmin:new Float32Array(n),
+    vpack:new Float32Array(n), soc:new Float32Array(n), tmax:new Float32Array(n), tmin:new Float32Array(n), ocv:new Float32Array(n), Tm:[], M, Ns, Np, cfg:c};
+  for (let m = 0; m < M; m++) o.Tm.push(new Float32Array(n));
+  const T = new Array(M).fill(c.tamb);
+  let soc = c.soc0, cold = false, hot = false;
+  const s = {pkDis:0, pkChg:0, vmax:0, vmin:9, vpMax:0, vpMin:1e9, tmax:-99, coldChg:0, offered:0, accepted:0, stop:null};
+  for (let k = 0; k <= N; k++) {
+    const t = k*dt;
+    let Tmin = Infinity, Tmax = -Infinity, rmax = 0;
+    for (let m = 0; m < M; m++) { if (T[m] < Tmin) Tmin = T[m]; if (T[m] > Tmax) Tmax = T[m]; }
+    const ocv = interp(OCV, soc);
+    const rc = T.map(x => c.r0*interp(RF, x)); rc.forEach(r => { if (r > rmax) rmax = r; });
+    let want = dem(t);
+    if (Math.abs(want) < 25) want += clamp((soc - c.soct)*1.5, -15, 15);
+    let I = want;
+    if (c.gw) {
+      if (Tmin < 2) cold = true; else if (Tmin >= 5) cold = false;
+      if (Tmax > 45) hot = true; else if (Tmax < 40) hot = false;
+      let ccl = Math.min(c.ccl, Math.max(0, (4.15 - ocv)/rmax*Np));
+      if (cold || hot) ccl = 0;
+      const cdl = Math.min(c.cdl, Math.max(0, (ocv - 2.8)/rmax*Np));
+      I = clamp(want, -ccl, cdl);
+    }
+    const ic = I/Np;
+    let vmax = -9, vmin = 9, vp = -I*rint;
+    for (let m = 0; m < M; m++) { const v = ocv - ic*rc[m]; if (v > vmax) vmax = v; if (v < vmin) vmin = v; vp += 4*v; }
+    if (want < 0) { s.offered += -want*vp*dt; s.accepted += Math.max(0, -I)*vp*dt; }
+    if (ic > s.pkDis) s.pkDis = ic; if (-ic > s.pkChg) s.pkChg = -ic;
+    if (vmax > s.vmax) s.vmax = vmax; if (vmin < s.vmin) s.vmin = vmin;
+    if (vp > s.vpMax) s.vpMax = vp; if (vp < s.vpMin) s.vpMin = vp;
+    if (Tmax > s.tmax) s.tmax = Tmax;
+    if (ic < -0.05 && Tmin < 0) s.coldChg += dt;
+    if (k % 2 === 0) {
+      const j = o.n++;
+      o.t[j] = t; o.idem[j] = want; o.i[j] = I; o.icell[j] = ic; o.vmax[j] = vmax; o.vmin[j] = vmin; o.vpack[j] = vp; o.soc[j] = soc; o.tmax[j] = Tmax; o.tmin[j] = Tmin; o.ocv[j] = ocv;
+      for (let m = 0; m < M; m++) o.Tm[m][j] = T[m];
+    }
+    if (vmax > 4.25) { s.stop = {t, why:"a cell passed 4.25 V"}; break; }
+    if (vmin < 2.5) { s.stop = {t, why:"a cell dropped under 2.5 V"}; break; }
+    if (Tmax > 70) { s.stop = {t, why:"a module reached 70 °C"}; break; }
+    for (let m = 0; m < M; m++) T[m] += (ic*ic*rc[m] - hA*kc[m]*(T[m] - c.tamb))/c.cth*dt;
+    soc = clamp(soc - I*dt/3600/cap*100, 0, 100);
+  }
+  o.sum = s;
+  return o;
+}
+
+/* ---------- fit in the case ---------- */
+function layout(c){
+  const cells = 4*c.par, p = c.pitch, shapes = [];
+  for (let a = 1; a <= cells; a++) if (cells % a === 0) shapes.push([a, cells/a]);
+  let best = null;
+  shapes.forEach(sh => {
+    const nx = Math.floor(c.envL/(sh[0]*p)), nz = Math.floor(c.envW/(sh[1]*p)), n = nx*nz;
+    const score = n*100 - Math.abs(sh[0]-sh[1]);
+    if (!best || score > best.score) best = {a:sh[0], b:sh[1], nx, nz, n, score};
+  });
+  best.fit = Math.min(best.n, c.mods);
+  best.tall = c.envH >= 70.6 + 15;
+  best.fill = c.mods*cells*p*p/(c.envL*c.envW);
+  return best;
+}
+
+/* ---------- 3D ---------- */
+const G = {az:-0.75, el:1.0, dist:9.5, mode:"temp", dirty:true};
+let renderer, scene, camera, cellMesh, packGroup, cellModule = [];
+function init3D(){
+  if (!window.THREE) { $("fitHint").textContent = "3D view could not load"; return; }
+  renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(38, 2, 0.1, 200);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(4, 9, 6); scene.add(d);
+  const v = $("view"), pts = new Map(); let pinch = 0;
+  v.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  v.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { G.az += dx*0.008; G.el = clamp(G.el - dy*0.006, 0.12, 1.5); }
+    else if (pts.size === 2) { const a = [...pts.values()], dd = Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]); if (pinch) G.dist = clamp(G.dist*pinch/dd, 3, 30); pinch = dd; }
+    G.dirty = true;
+  });
+  const up = e => { pts.delete(e.pointerId); pinch = 0; };
+  v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  $("zin").addEventListener("click", () => { G.dist = clamp(G.dist*0.85, 3, 30); G.dirty = true; });
+  $("zout").addEventListener("click", () => { G.dist = clamp(G.dist/0.85, 3, 30); G.dirty = true; });
+  new ResizeObserver(() => { G.dirty = true; }).observe(v);
+}
+function buildPack(c, L){
+  if (!renderer) return;
+  if (packGroup) { scene.remove(packGroup); packGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  packGroup = new THREE.Group(); scene.add(packGroup);
+  const S = 0.01, p = c.pitch*S, total = c.mods*4*c.par;
+  const env = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(c.envL*S, c.envH*S, c.envW*S)), new THREE.LineBasicMaterial({color:new THREE.Color(css("--stage-line"))}));
+  env.position.y = c.envH*S/2; packGroup.add(env);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(c.envL*S, 0.02, c.envW*S), new THREE.MeshStandardMaterial({color:new THREE.Color(css("--tray")), transparent:true, opacity:0.35}));
+  floor.position.y = -0.011; packGroup.add(floor);
+  cellMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.105, 0.105, 0.70, 14), new THREE.MeshStandardMaterial({roughness:0.55, metalness:0.15}), total);
+  packGroup.add(cellMesh); cellModule = [];
+  const mw = L.a*p, md = L.b*p, mat4 = new THREE.Matrix4(), gridW = L.nx*mw, gridD = L.nz*md;
+  let idx = 0, over = 0;
+  for (let m = 0; m < c.mods; m++) {
+    let cx, cz; const fits = m < L.fit;
+    if (fits) { cx = -gridW/2 + mw*(m % L.nx + 0.5); cz = -gridD/2 + md*(Math.floor(m / L.nx) + 0.5); }
+    else { cx = -c.envL*S/2 + mw*(over + 0.5) + over*0.08; cz = c.envW*S/2 + 0.5 + md/2; over++; }
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(mw - 0.03, 0.05, md - 0.03), new THREE.MeshStandardMaterial({color:new THREE.Color(fits ? css("--tray") : css("--bad"))}));
+    tray.position.set(cx, 0.025, cz); packGroup.add(tray);
+    for (let a = 0; a < L.a; a++) for (let b = 0; b < L.b; b++) {
+      mat4.makeTranslation(cx - mw/2 + p*(a + 0.5), 0.05 + 0.35, cz - md/2 + p*(b + 0.5));
+      cellMesh.setMatrixAt(idx, mat4); cellModule[idx] = m; idx++;
+    }
+  }
+  cellMesh.instanceMatrix.needsUpdate = true;
+  G.target = new THREE.Vector3(0, 0.4, over ? 0.5 : 0);
+  G.dirty = true;
+}
+const RAMP_T = ["#fde3d0","#f9b78c","#f28a4e","#e25f1c","#b9440b","#8a2f06"], RAMP_V = ["#cce3fd","#84b9f3","#338ced","#1b64be","#0e3d7e"];
+function ramp(stops, x){
+  x = clamp(x, 0, 1)*(stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const h = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)], a = h(stops[i]), b = h(stops[i+1]);
+  return [(a[0]+(b[0]-a[0])*f)/255, (a[1]+(b[1]-a[1])*f)/255, (a[2]+(b[2]-a[2])*f)/255];
+}
+function paintCells(){
+  if (!cellMesh || !R) return;
+  const j = P.idx, c = R.cfg, col = new THREE.Color();
+  let lo, hi, vals = [];
+  if (G.mode === "temp") {
+    lo = c.tamb; hi = Math.max(c.tamb + 5, R.sum.tmax);
+    for (let m = 0; m < R.M; m++) vals.push(R.Tm[m][j]);
+    $("scLo").textContent = lo.toFixed(0) + " °C"; $("scHi").textContent = hi.toFixed(0) + " °C";
+  } else {
+    lo = Math.min(R.sum.vmin, 4.0); hi = Math.max(R.sum.vmax, lo + 0.1);
+    for (let m = 0; m < R.M; m++) vals.push(R.ocv[j] - R.icell[j]*c.r0*interp(RF, R.Tm[m][j]));
+    $("scLo").textContent = lo.toFixed(2) + " V"; $("scHi").textContent = hi.toFixed(2) + " V";
+  }
+  const stops = G.mode === "temp" ? RAMP_T : RAMP_V;
+  $("scBar").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
+  for (let i = 0; i < cellModule.length; i++) { const r = ramp(stops, (vals[cellModule[i]] - lo)/(hi - lo)); col.setRGB(r[0], r[1], r[2]); cellMesh.setColorAt(i, col); }
+  cellMesh.instanceColor.needsUpdate = true; G.dirty = true;
+}
+function render3D(){
+  if (!renderer || !G.dirty) return; G.dirty = false;
+  const v = $("view"), w = v.clientWidth, h = v.clientHeight;
+  if (renderer.domElement.width !== Math.round(w*renderer.getPixelRatio()) || renderer.domElement.height !== Math.round(h*renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  const t = G.target || new THREE.Vector3(0, 0.4, 0);
+  camera.position.set(t.x + G.dist*Math.sin(G.el)*Math.sin(G.az), t.y + G.dist*Math.cos(G.el), t.z + G.dist*Math.sin(G.el)*Math.cos(G.az));
+  camera.lookAt(t); renderer.render(scene, camera);
+}
+
+/* ---------- charts ---------- */
+const CHARTS = [
+  {id:"cI", title:"Current per cell, A", series:[["idemCell","Car asks","--s2"],["icell","Cell gets","--s1"]], refs:[[25,"25 A"],[-6,"6 A charge"]], fmt:v=>v.toFixed(1)+" A"},
+  {id:"cV", title:"Cell voltage, V", series:[["vld","Under load","--s1"],["ocv","At rest","--s2"]], refs:[[4.2,"4.20 V"],[2.5,"2.5 V"]], fmt:v=>v.toFixed(3)+" V"},
+  {id:"cT", title:"Module temperature, °C", series:[["tmax","Hottest","--s2"],["tmin","Coolest","--s1"]], refs:[[45,"45 °C"],[0,"0 °C"]], fmt:v=>v.toFixed(1)+" °C"},
+  {id:"cS", title:"State of charge, %", series:[["soc","State of charge","--s1"]], refs:[], fmt:v=>v.toFixed(1)+" %"}
+];
+const P = {idx:0, hover:-1, playing:false};
+let R = null;
+function buildCharts(){
+  $("cgrid").innerHTML = CHARTS.map(c => `<div class="chart"><h3><span>${c.title}</span>${c.series.length > 1 ? `<span class="legend">${c.series.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join("")}</span>` : ""}</h3><canvas id="${c.id}"></canvas></div>`).join("");
+  CHARTS.forEach(c => {
+    const cv = $(c.id);
+    const at = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - 46)/(r.width - 46 - 18); return clamp(Math.round(x*(R.n - 1)), 0, R.n - 1); };
+    cv.addEventListener("pointermove", e => { P.hover = at(e); drawCharts(); showTip(c, e); });
+    cv.addEventListener("pointerleave", () => { P.hover = -1; $("tip").hidden = true; drawCharts(); });
+    cv.addEventListener("click", e => { setIdx(at(e)); });
+  });
+}
+function showTip(c, e){
+  const tip = $("tip"), j = P.hover, box = $("charts").getBoundingClientRect();
+  tip.innerHTML = fmtTime(R.t[j]) + "<br>" + c.series.map(s => s[1] + " " + c.fmt(R[s[0]][j])).join("<br>");
+  tip.hidden = false;
+  let x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+  if (x + tip.offsetWidth > box.width - 8) x = e.clientX - box.left - tip.offsetWidth - 14;
+  tip.style.left = Math.max(4, x) + "px"; tip.style.top = y + "px";
+}
+function niceStep(span, n){ const raw = span/n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/mag; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10)*mag; }
+function drawCharts(){
+  if (!R) return;
+  const fg = css("--fg"), muted = css("--muted"), grid = css("--grid"), surface = css("--surface");
+  CHARTS.forEach(c => {
+    const cv = $(c.id), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const l = 46, r = 18, t = 8, b = 22, pw = w - l - r, ph = h - t - b, n = R.n;
+    let lo = Infinity, hi = -Infinity;
+    c.series.forEach(s => { const a = R[s[0]]; for (let i = 0; i < n; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } });
+    c.refs.forEach(f => { if (f[0] > lo - (hi - lo) && f[0] < hi + (hi - lo + 1e-6)*1.2) { lo = Math.min(lo, f[0]); hi = Math.max(hi, f[0]); } });
+    if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+    const padv = (hi - lo)*0.08; lo -= padv; hi += padv;
+    const X = i => l + pw*i/(n - 1 || 1), Y = v => t + ph*(1 - (v - lo)/(hi - lo));
+    g.font = "11px " + css("--mono"); g.textBaseline = "middle"; g.lineWidth = 1;
+    const st = niceStep(hi - lo, 4);
+    for (let v = Math.ceil(lo/st)*st; v <= hi; v += st) {
+      g.strokeStyle = grid; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(w - r, Y(v)); g.stroke();
+      g.fillStyle = muted; g.textAlign = "right"; g.fillText(Math.abs(st) < 1 ? v.toFixed(2) : v.toFixed(0), l - 6, Y(v));
+    }
+    const tEnd = R.t[n - 1], xs = niceStep(tEnd/60 || 1, 5);
+    g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = muted;
+    for (let m = 0; m <= tEnd/60 + 1e-6; m += xs) { const x = l + pw*(m*60/(tEnd || 1)); g.textAlign = x > w - 40 ? "right" : "center"; g.fillText(m.toFixed(xs < 1 ? 1 : 0) + " min", x > w - 40 ? w - 2 : x, h - b + 6); }
+    c.refs.forEach(f => {
+      if (f[0] < lo || f[0] > hi) return;
+      g.setLineDash([4, 4]); g.strokeStyle = muted; g.beginPath(); g.moveTo(l, Y(f[0])); g.lineTo(w - r, Y(f[0])); g.stroke(); g.setLineDash([]);
+      g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = muted; g.fillText(f[1], w - r, Y(f[0]) - 2);
+    });
+    c.series.forEach(s => {
+      const a = R[s[0]]; g.strokeStyle = css(s[2]); g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+      for (let i = 0; i < n; i++) { const x = X(i), y = Y(a[i]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.stroke();
+    });
+    g.lineWidth = 1; g.strokeStyle = fg; g.globalAlpha = 0.55; g.beginPath(); g.moveTo(X(P.idx), t); g.lineTo(X(P.idx), t + ph); g.stroke(); g.globalAlpha = 1;
+    if (P.hover >= 0) {
+      g.strokeStyle = muted; g.beginPath(); g.moveTo(X(P.hover), t); g.lineTo(X(P.hover), t + ph); g.stroke();
+      c.series.forEach(s => { g.fillStyle = css(s[2]); g.strokeStyle = surface; g.lineWidth = 2; g.beginPath(); g.arc(X(P.hover), Y(R[s[0]][P.hover]), 4, 0, 6.3); g.fill(); g.stroke(); });
+    }
+  });
+}
+
+/* ---------- read-outs ---------- */
+const fmtTime = s => Math.floor(s/60) + " min " + String(Math.round(s % 60)).padStart(2, "0") + " s";
+function setIdx(j){
+  P.idx = clamp(j, 0, R.n - 1); $("scrub").value = P.idx;
+  $("tLabel").textContent = fmtTime(R.t[P.idx]);
+  const j2 = P.idx, cell = (label, val) => `<div><b>${val}</b><span>${label}</span></div>`;
+  $("live").innerHTML = cell("Pack current", R.i[j2].toFixed(0) + " A") + cell("Per cell", R.icell[j2].toFixed(1) + " A") + cell("Pack voltage", R.vpack[j2].toFixed(0) + " V") +
+    cell("Cell voltage", R.vmin[j2].toFixed(2) + " to " + R.vmax[j2].toFixed(2)) + cell("Hottest module", R.tmax[j2].toFixed(1) + " °C") + cell("State of charge", R.soc[j2].toFixed(0) + " %");
+  paintCells(); drawCharts();
+}
+function report(c, L){
+  const s = R.sum, Ns = R.Ns, Np = R.Np, cells = Ns*Np, rows = [];
+  const add = (st, name, val, rule) => rows.push({st, name, val, rule});
+  add(s.pkDis <= 25 ? "ok" : s.pkDis <= 45 ? "warn" : "bad", "Peak discharge per cell", s.pkDis.toFixed(1) + " A", "25 A continuous; up to 45 A only with an 80 °C cut (3.7)");
+  add(s.pkChg <= 6 ? "ok" : s.pkChg <= 10 ? "warn" : "bad", "Peak charge per cell", s.pkChg.toFixed(1) + " A", "6 A continuous; 10 A only as step charge (3.8)");
+  add(s.vmax <= 4.2 ? "ok" : "bad", "Highest cell voltage", s.vmax.toFixed(3) + " V", "4.20 V (3.4)");
+  add(s.vmin >= 2.8 ? "ok" : s.vmin >= 2.5 ? "warn" : "bad", "Lowest cell voltage", s.vmin.toFixed(3) + " V", "2.5 V cut-off (3.9); plan trips at 2.8 V");
+  add(s.tmax < 45 ? "ok" : s.tmax < 60 ? "warn" : "bad", "Hottest module", s.tmax.toFixed(1) + " °C", "Charging stops above 45 °C; cell limit 60 °C charge, 80 °C discharge (3.15)");
+  add(s.coldChg === 0 ? "ok" : "bad", "Charging below 0 °C", s.coldChg === 0 ? "none" : s.coldChg.toFixed(0) + " s", "No charge below 0 °C (3.15)");
+  add(Ns*4.2 <= 260 ? "ok" : "bad", "Pack voltage, fully charged", (Ns*4.2).toFixed(1) + " V", "Owner's ceiling 260 V");
+  add(s.vpMax <= 260 ? "ok" : "bad", "Highest pack voltage in the drive", s.vpMax.toFixed(0) + " V", "Owner's ceiling 260 V");
+  add(s.vpMin > 185 ? "ok" : s.vpMin > 175 ? "warn" : "bad", "Lowest pack voltage in the drive", s.vpMin.toFixed(0) + " V", "Car reported to fault near 175 V, unverified");
+  add(c.mods === 14 ? "ok" : "warn", "Wiring to the OEM battery ECU", c.mods === 14 ? "direct" : "needs translator", "The ECU has 14 voltage-sense inputs");
+  const fitOk = L.fit >= c.mods && L.tall;
+  add(!fitOk ? "bad" : L.fill > 0.8 ? "warn" : "ok", "Fit in the case outline", !L.tall ? "too tall" : L.fit + " of " + c.mods + " modules", "Cells cover " + (L.fill*100).toFixed(0) + " % of the floor before boards and bus bars; outline unverified");
+  const rec = s.offered > 0 ? s.accepted/s.offered : 1;
+  add(rec >= 0.6 ? "ok" : "warn", "Regen recovered", (rec*100).toFixed(0) + " %", (s.accepted/3.6e6).toFixed(2) + " of " + (s.offered/3.6e6).toFixed(2) + " kWh offered; the rest goes to the friction brakes");
+  const ICON = {ok:"✓ Pass", warn:"! Watch", bad:"✕ Fail"};
+  $("checkTable").innerHTML = rows.map(r => `<tr><td><span class="pill ${r.st}">${ICON[r.st]}</span></td><td>${r.name}<small>${r.rule}</small></td><td class="v">${r.val}</td></tr>`).join("");
+  const nb = rows.filter(r => r.st === "bad").length, nw = rows.filter(r => r.st === "warn").length;
+  $("verdict").textContent = nb + " fail · " + nw + " watch · " + (rows.length - nb - nw) + " pass";
+  $("stop").innerHTML = s.stop ? `<div class="stop"><b>Hard stop at ${fmtTime(s.stop.t)}:</b> ${s.stop.why}. The pack would open its contactor here and the car would lose its battery.</div>` : "";
+  const tile = (big, label, small) => `<div><span>${label}</span><b>${big}</b><small>${small}</small></div>`;
+  $("tiles").innerHTML = tile(Ns + "S" + Np + "P", "Configuration", c.mods + " modules of 4S" + Np + "P") +
+    tile((Ns*3.6).toFixed(1) + " V", "Nominal voltage", (Ns*4.2).toFixed(1) + " V full, " + (Ns*3.3).toFixed(0) + " V at 3.3 V per cell") +
+    tile((Ns*3.6*Np*5/1000).toFixed(1) + " kWh", "Energy", (Np*5) + " Ah") +
+    tile(cells, "Cells", (cells*0.072).toFixed(1) + " kg of cells; 60 on hand") +
+    tile((rec*100).toFixed(0) + " %", "Regen recovered", c.gw ? "limit " + c.ccl + " A, " + (c.ccl/Np).toFixed(1) + " A per cell" : "no limit sent to the car");
+  $("fitHint").textContent = fitOk ? "Outline: " + c.envL + " × " + c.envW + " × " + c.envH + " mm" : "Red trays do not fit the outline";
+  let dt = "<tr><th>min</th><th>pack A</th><th>cell A</th><th>V high</th><th>V low</th><th>pack V</th><th>SOC %</th><th>hottest °C</th></tr>";
+  for (let j = 0; j < R.n; j += 60) dt += `<tr><td>${(R.t[j]/60).toFixed(0)}</td><td>${R.i[j].toFixed(0)}</td><td>${R.icell[j].toFixed(1)}</td><td>${R.vmax[j].toFixed(3)}</td><td>${R.vmin[j].toFixed(3)}</td><td>${R.vpack[j].toFixed(0)}</td><td>${R.soc[j].toFixed(1)}</td><td>${R.tmax[j].toFixed(1)}</td></tr>`;
+  $("dataTable").innerHTML = dt;
+}
+
+/* ---------- run ---------- */
+let lastShape = "";
+function refresh(){
+  const c = readCfg(), L = layout(c);
+  R = simulate(c);
+  R.idemCell = R.idem.map(v => v/R.Np);
+  R.vld = R.vmin.map((v, j) => R.i[j] < 0 ? R.vmax[j] : v);
+  const shape = [c.mods, c.par, c.envL, c.envW, c.envH, c.pitch].join();
+  if (shape !== lastShape) { buildPack(c, L); lastShape = shape; }
+  $("scrub").max = R.n - 1;
+  report(c, L);
+  P.playing = false; $("playBtn").textContent = "Play";
+  setIdx(R.n - 1);
+}
+function frame(){
+  if (P.playing && R) { if (P.idx >= R.n - 1) { P.playing = false; $("playBtn").textContent = "Play"; } else setIdx(P.idx + Math.max(1, Math.round(R.n/900))); }
+  render3D(); requestAnimationFrame(frame);
+}
+function start(){
+  buildControls(); buildCharts(); init3D();
+  $("scrub").addEventListener("input", e => { P.playing = false; $("playBtn").textContent = "Play"; setIdx(+e.target.value); });
+  $("playBtn").addEventListener("click", () => { if (!P.playing && P.idx >= R.n - 1) setIdx(0); P.playing = !P.playing; $("playBtn").textContent = P.playing ? "Pause" : "Play"; });
+  const mode = m => { G.mode = m; $("mTemp").setAttribute("aria-pressed", m === "temp"); $("mVolt").setAttribute("aria-pressed", m === "volt"); paintCells(); };
+  $("mTemp").addEventListener("click", () => mode("temp")); $("mVolt").addEventListener("click", () => mode("volt"));
+  const retheme = () => { lastShape = ""; const c = readCfg(); buildPack(c, layout(c)); lastShape = [c.mods, c.par, c.envL, c.envW, c.envH, c.pitch].join(); paintCells(); drawCharts(); };
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
+  new MutationObserver(retheme).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+  window.addEventListener("resize", () => { drawCharts(); G.dirty = true; });
+  refresh(); requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCharts);
+}
+start();
+})();
+</script>
