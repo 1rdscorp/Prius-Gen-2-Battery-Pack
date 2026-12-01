@@ -6,6 +6,13 @@ Samsung SDI INR21700-50S cells and developed in stages.
 Baseline under evaluation: 14 modules of 4S5P (56S5P, 201.6 V nominal, 235 V full, 25 Ah, 5.0 kWh),
 with the car's regen held to what the cells are rated for by a CAN gateway on the OEM battery ECU.
 
+## Website
+
+**https://1rdscorp.github.io/Prius-Gen-2-Battery-Pack/**
+
+The build guide: design, drawings, parts list, build steps to tick off, testing and safety. The
+source is [index.html](index.html), a single file served by GitHub Pages.
+
 ## Prius Pack Lab
 
 Interactive 3D model of the pack: build a configuration, run a drive cycle, and check it against

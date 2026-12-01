@@ -1,0 +1,787 @@
+<title>Prius Lithium Pack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a workshop manual. Sticky nav of chapters, one chapter on screen at a time, drawings and tables at full width. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#e9edf1; --line:#d5dbe2;
+  --fg:#16202b; --muted:#566475;
+  --accent:#c2410c; --accent-fg:#ffffff; --accent-soft:#fbe9df;
+  --ok:#0b7a1e; --warn:#8a5200; --bad:#c62828; --info:#1b64be;
+  --ok-bg:#e3f4e6; --warn-bg:#fff1d6; --bad-bg:#fde4e4; --info-bg:#e2eefc;
+  --g1:#257de0; --g2:#f47230; --g3:#00b894; --g4:#f2a600; --hv:#f08a1c;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d; --surface:#18212b; --surface-2:#212c38; --line:#2f3c4a;
+    --fg:#e8edf2; --muted:#9aa8b8;
+    --accent:#ff7a3d; --accent-fg:#1a0d05; --accent-soft:#3a2216;
+    --ok:#4cc764; --warn:#e7b24a; --bad:#ff7b72; --info:#6aabf1;
+    --ok-bg:#12301a; --warn-bg:#3a2c0c; --bad-bg:#3d1716; --info-bg:#132a45;
+    --g1:#338ced; --g2:#e76624; --g3:#00a888; --g4:#d28e05; --hv:#f08a1c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d; --surface:#18212b; --surface-2:#212c38; --line:#2f3c4a;
+  --fg:#e8edf2; --muted:#9aa8b8;
+  --accent:#ff7a3d; --accent-fg:#1a0d05; --accent-soft:#3a2216;
+  --ok:#4cc764; --warn:#e7b24a; --bad:#ff7b72; --info:#6aabf1;
+  --ok-bg:#12301a; --warn-bg:#3a2c0c; --bad-bg:#3d1716; --info-bg:#132a45;
+  --g1:#338ced; --g2:#e76624; --g3:#00a888; --g4:#d28e05; --hv:#f08a1c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+table{font-size:inherit;font-weight:inherit;font-style:inherit;color:inherit;line-height:inherit;border-collapse:collapse;width:100%}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:38px;font-weight:700;letter-spacing:-.015em;max-width:20ch}
+h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-family:var(--display);font-weight:700;font-size:17px;color:var(--fg);text-decoration:none;white-space:nowrap}
+.brand i{font-style:normal;color:var(--accent)}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.links a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:14px;font-weight:500}
+.links a:hover{color:var(--fg);background:var(--surface-2)}
+.links a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:5px 10px;font-size:12.5px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
+.cta{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-fg);text-decoration:none;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13.5px;white-space:nowrap}
+
+/* page */
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);max-width:60ch}
+.head{display:flex;flex-direction:column;gap:10px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.sec>p{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.pad{padding:16px 18px}
+.note{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:12px 14px;max-width:none}
+.note.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+.note.info{border-left-color:var(--info);background:var(--info-bg)}
+.note b{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);overflow:hidden}
+.tiles div{background:var(--surface);padding:14px 16px}
+.tiles b{display:block;font-family:var(--mono);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.tiles span{display:block;font-size:12px;color:var(--muted)}
+.tiles small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cardlink{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);padding:14px 16px}
+.cardlink:hover{border-color:var(--accent)}
+.cardlink b{font-family:var(--display);font-size:16px}
+.cardlink span{color:var(--muted);font-size:13.5px}
+.scroll{overflow-x:auto}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.info{background:var(--info-bg);color:var(--info)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ul.plain li{max-width:66ch}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure svg{display:block;width:100%;height:auto;max-width:100%}
+figcaption{color:var(--muted);font-size:13.5px;max-width:74ch}
+.fig{padding:14px 16px;overflow-x:auto}
+.fig svg{min-width:720px}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.road div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.road b{display:block;font-family:var(--mono);font-size:12px;color:var(--accent)}
+.road span{display:block;font-weight:600;font-size:14px;margin:2px 0}
+.road small{display:block;color:var(--muted);font-size:12.5px}
+
+/* parts */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+.price{width:90px;font:inherit;font-family:var(--mono);text-align:right;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+tr.cat td{background:var(--surface-2);font-family:var(--display);font-weight:600;font-size:13.5px}
+.total{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;padding:12px 18px;border-top:1px solid var(--line)}
+.total b{font-family:var(--mono);font-size:18px}
+
+/* build */
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.phase{overflow:hidden}
+.phase summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 18px}
+.phase summary::-webkit-details-marker{display:none}
+.phase .pn{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:7px;text-align:center;padding:4px 0}
+.phase.done .pn{background:var(--accent);color:var(--accent-fg)}
+.phase .pt b{font-family:var(--display);font-size:17px;display:block}
+.phase .pt span{color:var(--muted);font-size:13px}
+.phase .pc{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.phase .pb{padding:0 18px 18px 74px;display:flex;flex-direction:column;gap:12px}
+@media (max-width:640px){.phase .pb{padding-left:18px}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:7px 8px;border-radius:7px;cursor:pointer}
+.steps label:hover{background:var(--surface-2)}
+.steps input{width:16px;height:16px;margin-top:3px;accent-color:var(--accent)}
+.steps input:checked+span{color:var(--muted);text-decoration:line-through}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<nav class="nav" aria-label="Chapters">
+  <div class="nav-in">
+    <a class="brand" href="#home">Prius <i>Lithium</i> Pack</a>
+    <div class="links" id="links"></div>
+    <a class="cta" href="https://1rdscorp.github.io/Prius-Gen-2-Battery-Pack/lab/prius-pack-lab.html" target="_blank" rel="noopener">Open the 3D lab ↗</a>
+    <div class="seg" role="group" aria-label="Colour theme"><button data-theme-set="light" aria-pressed="false">Light</button><button data-theme-set="dark" aria-pressed="false">Dark</button></div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= HOME ================= -->
+<section class="page" id="p-home">
+  <div class="head">
+    <div class="eyebrow">2004 Toyota Prius · Gen 2 · NHW20</div>
+    <h1>A lithium pack for the second-generation Prius</h1>
+    <p class="lede">A staged plan to replace the 201.6 V nickel-metal-hydride pack with 280 Samsung 21700 cells in 14 modules, keeping the original battery ECU and holding the car's regen to what the cells can take.</p>
+  </div>
+  <p class="note"><b>Design stage. Nothing here has been built or tested yet.</b> Cell figures come from the Samsung INR21700-50S specification. Figures about the car are marked where they still need measuring. A 235 V lithium pack can kill and can burn a car: read the Safety chapter before the Build chapter.</p>
+  <div class="panel tiles" id="homeTiles"></div>
+  <div class="sec">
+    <h2>Start here</h2>
+    <div class="cards" id="homeCards"></div>
+  </div>
+  <div class="sec">
+    <h2>The route</h2>
+    <p>Each stage ends at a gate. Nothing moves to a higher voltage until the gate is passed.</p>
+    <div class="road" id="road"></div>
+  </div>
+  <div class="sec">
+    <h2>Build progress</h2>
+    <div class="panel pad"><div class="bar"><i id="homeBar" style="width:0%"></i></div><p style="margin-top:8px;color:var(--muted)" id="homeProg"></p></div>
+  </div>
+</section>
+
+<!-- ================= DESIGN ================= -->
+<section class="page" id="p-design" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 1</div><h1>Design</h1>
+    <p class="lede">What the pack has to do, what the cell allows, and the three decisions that follow.</p>
+  </div>
+  <div class="two">
+    <div class="sec"><h2>What the pack has to do</h2>
+      <div class="panel scroll"><table>
+        <tr><td>Fit a 2004 Prius and work with its original battery ECU at first</td><td class="v">14 sense inputs</td></tr>
+        <tr><td>Deliver the car's discharge peak</td><td class="v">120 A, about 10 s</td></tr>
+        <tr><td>Survive the car's regen<small>Measured on the stock pack with Dr. Prius</small></td><td class="v">110 A for 10–30 s</td></tr>
+        <tr><td>Stay under the owner's voltage ceiling</td><td class="v">260 V</td></tr>
+        <tr><td>Never charge a cold cell</td><td class="v">no charge below 0 °C</td></tr>
+        <tr><td>Hold the cells to a gentle charge current</td><td class="v">10–20 A</td></tr>
+      </table></div>
+    </div>
+    <div class="sec"><h2>What the cell allows</h2>
+      <div class="panel scroll"><table>
+        <tr><th>Samsung INR21700-50S</th><th>Limit</th><th>Spec section</th></tr>
+        <tr><td>Capacity</td><td class="v">5000 mAh typical</td><td class="v">3.1</td></tr>
+        <tr><td>Voltage window</td><td class="v">2.5 – 4.20 V</td><td class="v">3.4, 3.9</td></tr>
+        <tr><td>Discharge, continuous</td><td class="v">25 A</td><td class="v">3.7</td></tr>
+        <tr><td>Charge, continuous</td><td class="v">6 A</td><td class="v">3.8</td></tr>
+        <tr><td>Charge, absolute maximum<small>Only as part of a step-charge profile</small></td><td class="v">10 A</td><td class="v">3.8</td></tr>
+        <tr><td>Charge temperature</td><td class="v">0 – 60 °C</td><td class="v">3.15</td></tr>
+        <tr><td>Discharge temperature</td><td class="v">−20 – 80 °C</td><td class="v">3.15</td></tr>
+        <tr><td>Impedance, 1 kHz</td><td class="v">≤ 14 mΩ</td><td class="v">7.5</td></tr>
+        <tr><td>Mass, size</td><td class="v">72 g, 21.25 × 70.62 mm</td><td class="v">3.12, 3.13</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>Decision 1: five cells in parallel</h2>
+    <p>120 A across five cells is 24 A each, inside the 25 A rating with 4 % to spare. Four would be 30 A, over the rating. Stage 1 measures how hot five get.</p>
+  </div>
+  <div class="sec"><h2>Decision 2: the car has to regenerate less</h2>
+    <p>At 110 A of regen, five cells in parallel would take 22 A each. The cell is rated for 6 A. Staying inside the rating at full regen would need 11 to 19 cells in parallel, which is 616 to 1064 cells and does not fit the car.</p>
+    <p>A board on each module cannot hold the current down. All modules are in series and carry the same current. At the peak the car delivers about 30 kW; a pack held to 20 A absorbs about 4.5 kW. The other 25 kW must go somewhere.</p>
+    <div class="panel scroll"><table>
+      <tr><th>Where the excess could go</th><th>Verdict</th></tr>
+      <tr><td>Blocked inside the module</td><td>Not possible. Bus voltage spikes and the board sees the whole pack voltage.</td></tr>
+      <tr><td>Burned in a bypass</td><td>Over 20 kW of resistors. The car already has brake discs.</td></tr>
+      <tr><td>Stored somewhere else</td><td>Keeping the old pack or adding supercapacitors makes this an add-on, not a replacement.</td></tr>
+      <tr><td><b>Never generated</b></td><td><b>Chosen.</b> The car is told the battery accepts less. It regenerates up to that limit and brakes the rest with friction, as it does when its battery is full or cold.</td></tr>
+    </table></div>
+    <p>A small CAN gateway sits between the original battery ECU and the car. It passes every message through, but in the frame that carries the limits it lowers the charge and discharge limits to what the lithium master allows and replaces the state of charge. Cost: most hard-braking energy goes to the brakes, so fuel economy will be worse than with a battery that takes full regen. By how much is not known.</p>
+    <p class="note"><b>Not yet proven.</b> Whether the car accepts a lowered charge limit without setting faults is untested. It is the first experiment in the Build chapter, done on the stock car before anything is built.</p>
+  </div>
+  <div class="sec"><h2>Decision 3: fourteen modules</h2>
+    <p>A module of four cells in series is 16.8 V full. Fourteen of them give 201.6 V nominal, the same as the original pack, and 235.2 V full, well under the 260 V ceiling. Fourteen is also the only count that wires straight into the battery ECU's 14 sense inputs.</p>
+    <p>One condition: left alone, the original ECU appears to hold the pack near the voltage a NiMH pack rests at, which is nearly full for 56 lithium cells. So the gateway must also report state of charge. If the car will not follow a rewritten state of charge, the fallback is 15 modules with a translator on the sense inputs.</p>
+  </div>
+
+  <div class="sec"><h2>How the parts talk</h2>
+    <figure class="panel fig">
+      <svg viewBox="0 0 940 380" role="img" aria-label="Block diagram. Fourteen modules in series with a service plug in the middle feed the junction block and the inverter. Each module has a BMS board that reports to a master controller. The original battery ECU reads 14 sense wires and sends CAN messages through a gateway, where the master lowers the limits before they reach the car." font-family="inherit" font-size="12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g stroke="var(--hv)" stroke-width="4"><path d="M40 70H20V40H660"/><path d="M520 70h40v-10h100"/></g>
+        <rect x="40" y="50" width="210" height="40" rx="5"/><rect x="310" y="50" width="210" height="40" rx="5"/>
+        <rect x="262" y="44" width="36" height="52" rx="5" fill="var(--hv)" stroke="none"/><path d="M250 70h12M298 70h12" stroke-width="3"/>
+        <rect x="660" y="25" width="170" height="70" rx="5"/><path d="M830 60h70" marker-end="url(#ah)"/>
+        <rect x="40" y="140" width="480" height="38" rx="5"/><path d="M145 140V92M415 140V92" marker-start="url(#ah)"/>
+        <rect x="170" y="240" width="220" height="48" rx="5"/><path d="M280 178v60" marker-end="url(#ah)"/>
+        <rect x="610" y="150" width="170" height="44" rx="5"/><path d="M520 82C570 82 560 172 608 172" marker-end="url(#ah)"/>
+        <rect x="610" y="240" width="170" height="48" rx="5" stroke="var(--accent)" stroke-width="2.5"/><path d="M695 194v44" marker-end="url(#ah)"/>
+        <path d="M390 264h218" marker-end="url(#ah)"/><path d="M780 264h60" marker-end="url(#ah)"/>
+        <rect x="842" y="240" width="80" height="48" rx="5"/>
+        <path d="M280 288v40h465V97" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+        <g fill="currentColor" stroke="none">
+          <text x="145" y="75" text-anchor="middle">Modules 1–7</text><text x="415" y="75" text-anchor="middle">Modules 8–14</text>
+          <text x="280" y="36" text-anchor="middle">Service plug</text>
+          <text x="745" y="55" text-anchor="middle">Junction block</text><text x="745" y="72" text-anchor="middle" font-size="11">3 main relays, pre-charge</text>
+          <text x="865" y="52" text-anchor="middle">Inverter</text>
+          <text x="280" y="164" text-anchor="middle">Module BMS boards ×14: measure, balance, report</text>
+          <text x="152" y="120" font-size="11">4 voltages, 2 temperatures each</text>
+          <text x="280" y="262" text-anchor="middle">Master controller</text><text x="280" y="278" text-anchor="middle" font-size="11">works out allowed current</text>
+          <text x="290" y="212" font-size="11">isolated link</text>
+          <text x="695" y="170" text-anchor="middle">Original battery ECU</text><text x="695" y="185" text-anchor="middle" font-size="11">14 sense inputs</text>
+          <text x="548" y="118" font-size="11">14 sense wires</text>
+          <text x="695" y="262" text-anchor="middle">CAN gateway</text><text x="695" y="278" text-anchor="middle" font-size="11">lowers limits, sets SOC</text>
+          <text x="703" y="220" font-size="11">battery frames</text>
+          <text x="500" y="256" text-anchor="middle" font-size="11">charge limit, discharge limit, SOC</text>
+          <text x="882" y="262" text-anchor="middle">Car</text><text x="882" y="278" text-anchor="middle" font-size="11">hybrid ECU</text>
+          <text x="500" y="346" text-anchor="middle" font-size="11">hard stop: opens the interlock if a cell leaves its limits</text>
+          <text x="40" y="34" font-size="11">Pack − and pack + (orange: high voltage)</text>
+        </g>
+      </svg>
+      <figcaption>The module boards never switch the high-voltage path. They report to the master, and the master acts in two ways: it lowers the limits the car sees through the gateway, and as a last resort it opens the interlock.</figcaption>
+    </figure>
+  </div>
+
+  <div class="sec"><h2>Still open</h2>
+    <ul class="plain">
+      <li>Whether the car honours a lowered charge limit. Build chapter, phase 0.</li>
+      <li>The charge limit figure between 10 and 20 A, and whether five in parallel is enough. Decided from Stage 1 data.</li>
+      <li>Peak discharge on this car. Others have logged up to 172 A, above the 120 A this pack is sized for.</li>
+      <li>Whether 14 modules fit the case. The Plans chapter shows they are about 77 mm longer than the original module stack.</li>
+      <li>Vent path, heater, and crash retention of the pack.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= PLANS ================= -->
+<section class="page" id="p-plans" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 2</div><h1>Plans</h1>
+    <p class="lede">Drawings of one module and of the pack in the case. Dimensions in millimetres.</p>
+  </div>
+  <div class="sec"><h2>One module, seen from above</h2>
+    <figure class="panel fig"><div id="figModule"></div>
+      <figcaption>Twenty cells stand upright in two staggered rows. The four series groups run down the top row and back along the bottom row, so minus and plus both come out at the front. Groups 1 and 3 stand negative-up, groups 2 and 4 positive-up, which makes every series link a straight strip.</figcaption>
+    </figure>
+    <div class="two">
+      <div class="panel scroll"><table>
+        <tr><th>Module 4S5P</th><th></th></tr>
+        <tr><td>Cells</td><td class="v">20</td></tr>
+        <tr><td>Voltage, nominal / full / empty</td><td class="v">14.4 / 16.8 / 10.0 V</td></tr>
+        <tr><td>Capacity, energy</td><td class="v">25 Ah, 360 Wh</td></tr>
+        <tr><td>Size, about</td><td class="v">44 × 270 × 89 mm</td></tr>
+        <tr><td>Cell pitch</td><td class="v">22.5 mm</td></tr>
+        <tr><td>Mass of cells</td><td class="v">1.44 kg</td></tr>
+        <tr><td>Short-circuit current</td><td class="v">over 1000 A</td></tr>
+      </table></div>
+      <div class="panel scroll"><table>
+        <tr><th>Series link</th><th>Where</th><th>Joins</th></tr>
+        <tr><td>Strip 1</td><td>Bottom, top row</td><td>Group 1 plus to group 2 minus</td></tr>
+        <tr><td>U-turn strap</td><td>Top, rear</td><td>Group 2 plus to group 3 minus</td></tr>
+        <tr><td>Strip 2</td><td>Bottom, bottom row</td><td>Group 3 plus to group 4 minus</td></tr>
+        <tr><td>Minus post</td><td>Top, front</td><td>Group 1 minus</td></tr>
+        <tr><td>Plus post</td><td>Top, front</td><td>Group 4 plus</td></tr>
+      </table></div>
+    </div>
+    <p class="note info"><b>Every series link carries the whole pack current.</b> A 0.2 × 8 mm nickel strip is far too thin for 120 A. Each of the three links needs copper laid over the nickel; the size is confirmed in the Stage 1 pulse tests.</p>
+  </div>
+
+  <div class="sec"><h2>Fourteen modules in the case</h2>
+    <figure class="panel fig">
+      <svg viewBox="0 0 940 420" role="img" aria-label="Top view of the battery case, 864 by 406 millimetres. The original module stack, 549 by 275 millimetres, is drawn dashed. The lithium stack, 626 by 270 millimetres, is 77 millimetres longer and reaches into the space where the junction block and battery ECU sit." font-family="inherit" font-size="12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="60" y="50" width="691" height="325" rx="6"/>
+        <rect x="84" y="103" width="501" height="216" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <g id="modLines" stroke="var(--accent)" stroke-width="1"></g>
+        <rect x="84" y="101" width="439" height="220" stroke-dasharray="6 5"/>
+        <rect x="620" y="80" width="110" height="130" rx="4"/><rect x="620" y="235" width="110" height="110" rx="4"/>
+        <path d="M523 346v16M585 346v16"/><path d="M523 354h62" stroke="var(--bad)" stroke-width="2"/>
+        <path d="M84 30h439M84 24v12M523 24v12"/><path d="M84 396h501M84 390v12M585 390v12" stroke="var(--accent)"/>
+        <path d="M780 50v325M774 50h12M774 375h12"/>
+        <g fill="currentColor" stroke="none">
+          <text x="303" y="22" text-anchor="middle">Original module stack 549 × 275 (dashed)</text>
+          <text x="334" y="414" text-anchor="middle" fill="var(--accent)">Lithium stack 626 × 270</text>
+          <text x="554" y="340" text-anchor="middle" fill="var(--bad)">77 over</text>
+          <text x="675" y="140" text-anchor="middle">Junction</text><text x="675" y="156" text-anchor="middle">block</text>
+          <text x="675" y="286" text-anchor="middle">Battery</text><text x="675" y="302" text-anchor="middle">ECU</text>
+          <text x="796" y="216">406</text><text x="405" y="68" text-anchor="middle" font-size="11">Case 864 × 406 × 191 outside</text>
+          <text x="96" y="92" font-size="11">Front: terminals and bus bars</text><text x="96" y="338" font-size="11">Rear: hold-down lugs</text>
+        </g>
+      </svg>
+      <figcaption>Fourteen lithium modules stack to about 626 mm, 77 mm longer than the 28 original modules. Width and height fit. Whether the extra length can be found depends on the real inside of the case, which has to be measured. Published sizes differ between sources, and the positions of the junction block and ECU here are schematic.</figcaption>
+    </figure>
+    <div class="panel scroll"><table>
+      <tr><th></th><th>Length</th><th>Width</th><th>Height</th><th>Source</th></tr>
+      <tr><td>Original NiMH module</td><td class="v">19.6</td><td class="v">275</td><td class="v">106</td><td>Published, two sources agree</td></tr>
+      <tr><td>Original stack, 28 modules</td><td class="v">549</td><td class="v">275</td><td class="v">106</td><td>Calculated</td></tr>
+      <tr><td>Pack case, outside</td><td class="v">864</td><td class="v">406</td><td class="v">191</td><td>Published; other listings say 940 to 1016 long</td></tr>
+      <tr><td>Lithium stack, 14 modules</td><td class="v">626</td><td class="v">270</td><td class="v">89</td><td>From the module drawing above</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sec"><h2>The high-voltage path</h2>
+    <figure class="panel fig">
+      <svg viewBox="0 0 940 200" role="img" aria-label="Single-line diagram. Pack minus leaves module 1 and goes to main relay 3. Modules 1 to 7 connect through the service plug with its fuse to modules 8 to 14. Pack plus goes to main relay 2, with main relay 1 and a pre-charge resistor in parallel, then to the inverter." font-family="inherit" font-size="12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <g stroke="var(--hv)" stroke-width="3"><path d="M110 90H60V160H640"/><path d="M560 90h80"/><path d="M640 90v-40h40M640 90h40"/><path d="M760 50h30v40h-30M790 70h60M760 160h90"/></g>
+        <rect x="110" y="70" width="170" height="40" rx="5"/><rect x="390" y="70" width="170" height="40" rx="5"/>
+        <rect x="300" y="62" width="70" height="56" rx="5" stroke="var(--hv)" stroke-width="2.5"/><path d="M280 90h20M370 90h20" stroke-width="3" stroke="var(--hv)"/>
+        <rect x="680" y="36" width="34" height="28" rx="3"/><path d="M714 50h10l6-7 8 14 8-14 6 7h8"/>
+        <rect x="680" y="76" width="80" height="28" rx="3"/><rect x="680" y="146" width="80" height="28" rx="3"/>
+        <rect x="850" y="56" width="70" height="118" rx="5"/>
+        <g fill="currentColor" stroke="none">
+          <text x="195" y="95" text-anchor="middle">Modules 1–7</text><text x="475" y="95" text-anchor="middle">Modules 8–14</text>
+          <text x="335" y="86" text-anchor="middle">Service</text><text x="335" y="102" text-anchor="middle">plug + fuse</text>
+          <text x="697" y="30" text-anchor="middle" font-size="11">Relay 1</text><text x="742" y="30" font-size="11">pre-charge resistor</text>
+          <text x="720" y="95" text-anchor="middle">Relay 2</text><text x="720" y="165" text-anchor="middle">Relay 3</text>
+          <text x="885" y="112" text-anchor="middle">Inverter</text><text x="885" y="128" text-anchor="middle" font-size="11">boost</text>
+          <text x="70" y="182" font-size="11">Pack −</text><text x="585" y="82" font-size="11">Pack +</text>
+          <text x="335" y="140" text-anchor="middle" font-size="11">about 118 V each side when pulled</text>
+        </g>
+      </svg>
+      <figcaption>The original junction block, relays, pre-charge resistor and service plug are reused. Pulling the service plug splits the string in two, so no section holds the full pack voltage while you work.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= PARTS ================= -->
+<section class="page" id="p-parts" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 3</div><h1>Parts list</h1>
+    <p class="lede">Everything for 14 modules of 4S5P, plus the bench equipment for Stage 1. Quantities are worked out from the plans.</p>
+  </div>
+  <p class="note info">There are no prices here because none have been checked. Type your own unit prices into the last column and the page adds them up. They are saved in this browser only.</p>
+  <div class="chips" id="partChips" role="group" aria-label="Show parts for"></div>
+  <div class="panel">
+    <div class="scroll"><table id="partTable"></table></div>
+    <div class="total"><span id="partCount"></span><span>Priced so far <b id="partTotal">0.00</b></span></div>
+  </div>
+</section>
+
+<!-- ================= BUILD ================= -->
+<section class="page" id="p-build" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 4</div><h1>Build</h1>
+    <p class="lede">Nine phases, from measuring the car to driving on the new pack. Tick steps as you finish them; the ticks are saved in this browser.</p>
+  </div>
+  <p class="note bad"><b>Read Safety first.</b> From phase 6 the pack is at 235 V and lethal. Before that, a single module can still push over 1000 A into a short.</p>
+  <div class="panel pad" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><div class="bar"><i id="buildBar" style="width:0%"></i></div><p style="margin-top:6px;color:var(--muted)" id="buildProg"></p></div>
+    <button class="btn" id="expandAll">Open all</button>
+    <button class="btn danger" id="resetBtn">Clear ticks</button>
+    <span id="resetAsk" hidden>Clear every tick? <button class="btn danger" id="resetYes">Yes, clear</button> <button class="btn" id="resetNo">Keep</button></span>
+  </div>
+  <div id="phases" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<!-- ================= TESTING ================= -->
+<section class="page" id="p-testing" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 5</div><h1>Testing</h1>
+    <p class="lede">The settings the first module is tested against, and what it has to show before the design moves on.</p>
+  </div>
+  <div class="sec"><h2>Protection settings for one module</h2>
+    <div class="panel scroll"><table>
+      <tr><th>Parameter</th><th>Cell limit</th><th>Module limit</th><th>Setting</th></tr>
+      <tr><td>Charge voltage</td><td class="v">4.20 V</td><td class="v">16.80 V</td><td>Charger stops at 4.20 V per cell</td></tr>
+      <tr><td>Over-voltage trip</td><td class="v">—</td><td class="v">—</td><td>4.25 V per cell after 2 s; release 4.15 V</td></tr>
+      <tr><td>Under-voltage trip</td><td class="v">2.5 V</td><td class="v">10.0 V</td><td>2.80 V per cell after 2 s; release 3.0 V</td></tr>
+      <tr><td>Charge current</td><td class="v">6 A</td><td class="v">30 A</td><td>15 A and 20 A tests; trip at 23 A</td></tr>
+      <tr><td>Discharge current</td><td class="v">25 A</td><td class="v">125 A</td><td>120 A pulses of 10 s through a fused bypass</td></tr>
+      <tr><td>Charge, cold</td><td class="v">0 °C</td><td class="v">—</td><td>Blocked below +2 °C on the colder sensor; release +5 °C</td></tr>
+      <tr><td>Charge, hot</td><td class="v">60 °C</td><td class="v">—</td><td>Blocked above 45 °C; release 40 °C</td></tr>
+      <tr><td>Discharge, hot</td><td class="v">80 °C</td><td class="v">—</td><td>Warn 60 °C, trip 70 °C, release 55 °C</td></tr>
+      <tr><td>Sensor open or shorted</td><td class="v">—</td><td class="v">—</td><td>Treated as a fault: charging blocked</td></tr>
+    </table></div>
+    <p>The +2 °C setting, not 0 °C, covers sensor tolerance. The 70 °C trip, not 80 °C, covers the sensor not sitting on the hottest cell.</p>
+  </div>
+  <div class="sec"><h2>What Stage 1 has to answer</h2>
+    <ul class="plain">
+      <li>Do the cells meet the specification: 4900 mAh at 1 A and 4800 mAh at 10 A?</li>
+      <li>Can the module give 120 A for 10 s with no cell under 2.8 V and no more than 3 °C of rise per pulse?</li>
+      <li>How much charge current can a cell take for 10 s and for 30 s without passing 4.20 V?</li>
+      <li>Does every protection trip at its setting?</li>
+      <li>Is charging blocked whenever any cell is below 0 °C, and does it come back cleanly?</li>
+      <li>Is five in parallel enough, or does the design need six?</li>
+    </ul>
+    <p class="note info"><b>Never push a real cell past its limit to prove a protection works.</b> Thresholds are proven on a resistor ladder standing in for the cells. On the real module the trip point is moved inside the safe range, tested, and moved back.</p>
+    <p>The full step-by-step procedure, with the pass figure for every step, is in the repository: <a href="https://github.com/1rdscorp/Prius-Gen-2-Battery-Pack/blob/main/docs/STAGE1_TEST_PROCEDURE.md" target="_blank" rel="noopener">Stage 1 test procedure</a>.</p>
+  </div>
+  <div class="sec"><h2>Try a design before building it</h2>
+    <p>The <a href="https://1rdscorp.github.io/Prius-Gen-2-Battery-Pack/lab/prius-pack-lab.html" target="_blank" rel="noopener">3D Pack Lab</a> builds the pack on screen, runs it through a drive and checks it against these limits. It is a first-order model on assumed values, useful for seeing where a design fails on paper.</p>
+  </div>
+</section>
+
+<!-- ================= SAFETY ================= -->
+<section class="page" id="p-safety" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 6</div><h1>Safety</h1>
+    <p class="lede">Three hazards: current, voltage and fire. Which one matters most changes as the build goes on.</p>
+  </div>
+  <div class="panel scroll"><table>
+    <tr><th>Stage</th><th>Voltage</th><th>Main hazard</th><th>What it takes to work safely</th></tr>
+    <tr><td>One cell</td><td class="v">4.2 V</td><td>Burns, venting</td><td>Temperature sensor on every cell under test; fire-resistant enclosure; never unattended.</td></tr>
+    <tr><td>One module</td><td class="v">16.8 V</td><td>Short circuit: over 1000 A</td><td>Insulated tools, no rings or watch, terminals capped, 150 A fuse on the plus post before any cable.</td></tr>
+    <tr><td>Two modules</td><td class="v">33.6 V</td><td>Short circuit</td><td>As above. Still below the 60 V DC shock threshold.</td></tr>
+    <tr><td>Full pack</td><td class="v">235 V</td><td><span class="pill bad">Lethal shock</span></td><td>Service plug out for all work; rated insulated gloves and tools; a second person present; written lock-out; one bus bar at a time.</td></tr>
+    <tr><td>In the car</td><td class="v">235 V</td><td>Fire in the cabin, loss of drive</td><td>Independent hard stop; vent path to outside; hold-down lugs bolted; closed course first.</td></tr>
+  </table></div>
+  <div class="two">
+    <div class="sec"><h2>Rules for every test</h2>
+      <ul class="plain">
+        <li>Stop at once if a cell passes 4.25 V, drops under 2.5 V, reaches 70 °C or climbs faster than 0.5 °C a second.</li>
+        <li>Stop for any smell, hiss, smoke or swelling, or if one group's voltage drifts from the others.</li>
+        <li>Keep an emergency stop outside the enclosure that drops the contactor.</li>
+        <li>Store cells and modules at 30 to 50 % charge in a fire-safe cabinet.</li>
+        <li>Weld, never solder, onto a cell.</li>
+        <li>Fuse every sense lead at the cell end. A shorted sense wire starts fires.</li>
+      </ul>
+    </div>
+    <div class="sec"><h2>If a cell vents</h2>
+      <ul class="plain">
+        <li>Hit the emergency stop and leave the room.</li>
+        <li>Do not breathe the fumes. Vent gas is toxic and flammable.</li>
+        <li>Ventilate. Cool with large amounts of water only from a distance.</li>
+        <li>Agree this plan with everyone in the lab before the first test.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sec"><h2>Why the pack in a car is different</h2>
+    <ul class="plain">
+      <li>The pack sits inside the cabin, behind the rear seat. The original vent hose was sized for NiMH, not for lithium vent gas.</li>
+      <li>Above 1 kWh, Samsung asks for a design that stops one failing cell spreading to the next, non-flammable materials and a steel case.</li>
+      <li>With five cells in parallel, one internally shorted cell is fed by the other four. Each cell needs its own fusible link.</li>
+      <li>Opening the pack's contactor while driving takes the hybrid system down. The hard stop is a last resort; lowering the limits comes first.</li>
+      <li>A parked car can pass 60 °C inside. The cell specification says not to leave a battery there.</li>
+      <li>A modified high-voltage battery affects insurance, road legality and crash safety. Check all three where you live.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="page" id="p-sources" hidden>
+  <div class="head">
+    <div class="eyebrow">Chapter 7</div><h1>Sources</h1>
+    <p class="lede">Where the figures come from, and what other builders have found.</p>
+  </div>
+  <div class="sec"><h2>What others have built</h2>
+    <p>No one was found who has built this design. The builders with lithium cars running used cells that take the full regen current; limiting the car instead is untried.</p>
+    <div class="panel scroll"><table>
+      <tr><th>Builder</th><th>Car</th><th>What they built</th><th>Result</th></tr>
+      <tr><td>Xeico, PriusChat</td><td>2005, Gen 2</td><td>Hybrid-grade lithium cells, 58 to 60 in series, original ECU kept</td><td>8,000 miles at about 40 MPG; on hold; nothing published</td></tr>
+      <tr><td>Vencedor, PriusChat</td><td>Gen 3</td><td>21700 cells, 56S3P, a switching BMS on each module</td><td>No in-car results; heavily criticised</td></tr>
+      <tr><td>mudder, LiBSU</td><td>Gen 3</td><td>NMC, 60 in series, his own battery computer</td><td>Can switch regen off on demand; not released</td></tr>
+      <tr><td>OBJUAN, PriusChat</td><td>2005, Gen 2</td><td>Used LiFePO4, 70 in series, no BMS</td><td>Ran; a cell shorted and vented; limp mode on a hill</td></tr>
+      <tr><td>Project Lithium</td><td>Gen 2 and 3</td><td>Commercial, reported as LiFePO4</td><td>Sold widely; an owner fire reported; maker moved to sodium-ion</td></tr>
+    </table></div>
+  </div>
+  <div class="sec"><h2>Links</h2>
+    <ul class="plain" id="srcList"></ul>
+    <p>The Samsung cell specification is marked confidential and is not published here.</p>
+  </div>
+  <div class="sec"><h2>Project documents</h2>
+    <ul class="plain" id="docList"></ul>
+  </div>
+</section>
+
+<footer>Prius Lithium Pack · a design in progress, not a tested product · figures about the car need measuring before they are relied on.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const REPO = "https://github.com/1rdscorp/Prius-Gen-2-Battery-Pack/blob/main/";
+
+/* ---------- routing ---------- */
+const PAGES = [["home","Home"],["design","Design"],["plans","Plans"],["parts","Parts"],["build","Build"],["testing","Testing"],["safety","Safety"],["sources","Sources"]];
+$("links").innerHTML = PAGES.map(p => `<a href="#${p[0]}" data-p="${p[0]}">${p[1]}</a>`).join("");
+function route(){
+  const h = (location.hash || "#home").slice(1), id = PAGES.some(p => p[0] === h) ? h : "home";
+  PAGES.forEach(p => { $("p-" + p[0]).hidden = p[0] !== id; });
+  document.querySelectorAll("#links a").forEach(a => { if (a.dataset.p === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- theme ---------- */
+function themeNow(){ return document.documentElement.getAttribute("data-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function markTheme(){ document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === themeNow())); }
+(function(){ const s = store.get("plp-theme", null); if (s === "dark" || s === "light") document.documentElement.setAttribute("data-theme", s); })();
+document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => { document.documentElement.setAttribute("data-theme", b.dataset.themeSet); store.set("plp-theme", b.dataset.themeSet); markTheme(); }));
+markTheme();
+
+/* ---------- home ---------- */
+$("homeTiles").innerHTML = [
+  ["56S5P","Configuration","14 modules of 4S5P"],["201.6 V","Nominal voltage","235.2 V full"],["25 Ah","Capacity","5.0 kWh"],
+  ["280","Cells","20.2 kg of cells"],["120 A","Discharge peak","24 A per cell"],["10–20 A","Charge limit","set through the car"]
+].map(t => `<div><span>${t[1]}</span><b>${t[0]}</b><small>${t[2]}</small></div>`).join("");
+$("homeCards").innerHTML = [
+  ["design","Design","Why 14 modules, why five in parallel, and why the car has to regenerate less."],
+  ["plans","Plans","Drawings of the module, the pack in the case and the high-voltage path."],
+  ["parts","Parts list","Every part with its quantity, and a sheet for your own prices."],
+  ["build","Build","Nine phases with steps to tick off, tools, and the gate at the end of each."],
+  ["testing","Testing","The protection settings for one module and what Stage 1 has to answer."],
+  ["safety","Safety","What can hurt you at each voltage, and the rules for every test."]
+].map(c => `<a class="panel cardlink" href="#${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></a>`).join("");
+$("road").innerHTML = [
+  ["0A","Measure the car","Regen measured. CAN capture and case size still to do."],["0B","Charge-limit trial","Go or no-go for this cell."],
+  ["1","Cells and one module","Up to 16.8 V."],["2","Two modules in series","33.6 V, master and gateway."],
+  ["3","Full pack on the bench","235 V."],["4A","In the car, original ECU","Closed course first."],
+  ["4B","In the car, emulator","Original ECU unplugged."],["5","Validation","Heat, cold, vibration, ageing."]
+].map(s => `<div><b>Stage ${s[0]}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join("");
+
+/* ---------- module drawing ---------- */
+(function(){
+  const k = 3, x0 = 60, cy = 120, r = 10.6*k, pitch = 22.5*k, dy = 19.5*k/2, P = 5, G = ["var(--g1)","var(--g2)","var(--g3)","var(--g4)"], UP = ["−","+","−","+"];
+  let s = `<svg viewBox="0 0 940 266" role="img" aria-label="Top view of one module: two staggered rows of ten cells, coloured by series group, with minus and plus posts at the front and a U-turn strap at the rear." font-family="inherit" font-size="12" fill="none" stroke="currentColor" stroke-width="1.5">`;
+  s += `<rect x="${x0}" y="${cy - 66}" width="${270*k}" height="${44*k}" rx="8"/>`;
+  const cx = (row, i) => x0 + 24*k + pitch*(i + 0.5 + (row ? 0.5 : 0));
+  // strips under the cell symbols
+  for (let row = 0; row < 2; row++) { const y = cy + (row ? dy : -dy); s += `<path d="M${cx(row,0)} ${y}H${cx(row,2*P-1)}" stroke-width="9" opacity=".28"/>`; }
+  const ux = cx(1,2*P-1) + r + 12;
+  s += `<path d="M${cx(0,2*P-1) + r} ${cy - dy}H${ux}V${cy + dy}H${cx(1,2*P-1) + r}" stroke="var(--accent)" stroke-width="5"/>`;
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 2*P; i++) {
+    const g = row === 0 ? (i < P ? 0 : 1) : (i >= P ? 2 : 3), x = cx(row, i), y = cy + (row ? dy : -dy);
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${G[g]}" stroke="var(--surface)" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="none">${UP[g]}</text>`;
+  }
+  s += `<rect x="${x0 + 8}" y="${cy - dy - 18}" width="44" height="36" rx="4" fill="#22272c" stroke="none"/><text x="${x0 + 30}" y="${cy - dy + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" stroke="none">−</text>`;
+  s += `<rect x="${x0 + 8}" y="${cy + dy - 18}" width="44" height="36" rx="4" fill="#d84a40" stroke="none"/><text x="${x0 + 30}" y="${cy + dy + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" stroke="none">+</text>`;
+  s += `<rect x="${x0 + 270*k + 4}" y="${cy - 14}" width="22" height="28" rx="3"/>`;
+  s += `<path d="M${x0} 232H${x0 + 270*k}M${x0} 225v14M${x0 + 270*k} 225v14"/><path d="M34 ${cy - 66}V${cy + 66}M27 ${cy - 66}h14M27 ${cy + 66}h14"/>`;
+  s += `<g fill="currentColor" stroke="none"><text x="${x0 + 135*k}" y="252" text-anchor="middle">270</text><text x="22" y="${cy + 4}" text-anchor="middle">44</text>`;
+  s += `<text x="${x0}" y="208" font-size="11">Front: minus and plus posts</text><text x="${x0 + 270*k + 28}" y="208" text-anchor="end" font-size="11">Rear: U-turn strap (orange), hold-down lug</text>`;
+  ["Group 1","Group 2","Group 3","Group 4"].forEach((t, i) => { const xx = 70 + i*170; s += `<circle cx="${xx}" cy="30" r="7" fill="${G[i]}"/><text x="${xx + 13}" y="34" font-size="11">${t}, ${UP[i] === "+" ? "plus" : "minus"} up</text>`; });
+  s += `</g></svg>`;
+  $("figModule").innerHTML = s;
+  let ml = ""; for (let m = 1; m < 14; m++) ml += `<path d="M${84 + m*501/14} 103v216"/>`;
+  $("modLines").innerHTML = ml;
+})();
+
+/* ---------- parts ---------- */
+const CATS = {cells:"Cells and module parts", pack:"Pack and high voltage", elec:"Electronics", bench:"Bench and tools"};
+const ST = {have:["ok","Have"], oem:["info","Reuse from the car"], buy:["warn","To buy"], make:["bad","To design"]};
+const PARTS = [
+  ["cells","Samsung INR21700-50S cells","One production lot. 280 for the pack plus 10 % spare. The 60 on hand are for development","308","3","buy"],
+  ["cells","Cell holders for 21700","Flame-rated (V0), two staggered rows of ten, at least 1 mm between cells; top and bottom","28","1","buy"],
+  ["cells","Insulating rings for the positive ends","Adhesive fish-paper washers, 21700 size","300","1","buy"],
+  ["cells","Fish paper sheet","0.25 mm, between strips, holders and boards","1 m²","1","buy"],
+  ["cells","Nickel strip","Pure nickel, 0.2 × 8 mm, for welding to the cells. About 0.9 m per module","16 m","1","buy"],
+  ["cells","Copper strip for the series links","Laid over the nickel on the three links per module; about 0.5 × 15 mm, size confirmed in Stage 1","12 m","1","buy"],
+  ["cells","Terminal posts with nuts","Brass, M6, one minus and one plus per module","28","1","buy"],
+  ["cells","Terminal blocks, red and black","Insulating, marked + and −","14 + 14","1","buy"],
+  ["cells","Hold-down lugs with bolts","Steel, one per module on the rear","14","2","make"],
+  ["cells","Temperature sensors","10 kΩ NTC, two per module plus spares","32","1","buy"],
+  ["cells","Sense-lead fuses","1 A, five per module, at the cell end","70","1","buy"],
+  ["cells","Sense wire","22 AWG silicone","20 m","1","buy"],
+  ["pack","Bus bars between modules","Copper, bolted to the posts, sized for 120 A peak","12","3","make"],
+  ["pack","Service plug with fuse","Original part, sits between modules 7 and 8","1","3","oem"],
+  ["pack","Junction block","Original: three main relays and the pre-charge resistor","1","3","oem"],
+  ["pack","Battery case and blower","Original; inside size still to measure","1","3","oem"],
+  ["pack","Pack current sensor","Original","1","3","oem"],
+  ["pack","High-voltage cable, orange","Rated 600 V DC, 25 to 35 mm², with lugs and boots","2 m","3","buy"],
+  ["pack","Partition between boards and cells","Flame-rated sheet or steel","—","3","make"],
+  ["pack","Vent path for lithium vent gas","To outside the cabin","1","3","make"],
+  ["pack","Pack heater and control","Pads with a thermostat; needed below 0 °C","1","3","make"],
+  ["elec","Module BMS board, rev B","Measures 4 cells and 2 temperatures, balances, isolated link, no switch in the high-voltage path","14","2","make"],
+  ["elec","Master controller","Collects module data, works out allowed current, drives the hard stop","1","2","make"],
+  ["elec","CAN gateway","Microcontroller board with two CAN ports, 500 kbit/s; fails silent","1","0","buy"],
+  ["elec","Original battery ECU","Kept at first; a spare is needed for bench work","1 + 1 spare","2","oem"],
+  ["elec","Tiny BMS s516, 30 A","Stage 1 only: 4 cells, adjustable limits, two temperature inputs","1","1","have"],
+  ["elec","Raspberry Pi 4","Logger, and the first CAN gateway","1","0","have"],
+  ["elec","Two-channel CAN board for the Pi, OBD-II lead","For the car tests","1","0","buy"],
+  ["elec","Arduino","Times the 120 A pulses and logs temperatures","1","1","have"],
+  ["bench","Spot welder","Repeatable energy, welds 0.2 mm nickel","1","1","have"],
+  ["bench","ISDT X16 charger","Charges the 4-cell module at up to 20 A","1","1","have"],
+  ["bench","Electronic load, 30 A","Single-cell tests and module discharges up to 25 A","1","1","have"],
+  ["bench","1 kHz battery resistance meter","Incoming inspection","1","1","have"],
+  ["bench","Fire-resistant enclosure with emergency stop","Every test with cells","1","1","have"],
+  ["bench","Multimeter, oscilloscope, Analog Discovery Studio","Measurement and pulse capture","1 each","1","have"],
+  ["bench","Adjustable supply","9 to 18 V for the cell simulator; 0 to 5 V, 10 A for single cells","1","1","buy"],
+  ["bench","120 A load bank","Ten 1 Ω, 100 W resistors in parallel on a plate with a fan","10 resistors","1","buy"],
+  ["bench","Contactor","200 A DC, 12 V coil","1","1","buy"],
+  ["bench","Current shunt","200 A, 50 or 75 mV","1","1","buy"],
+  ["bench","Module fuse and holder","150 A","1","1","buy"],
+  ["bench","Temperature loggers","DS18B20 sensors on the Arduino","8","1","buy"],
+  ["bench","Scale and caliper","0.01 g and 0.01 mm","1 each","1","buy"],
+  ["bench","Potentiometers","To stand in for the BMS temperature sensors","4","1","buy"],
+  ["bench","Freezer with thermostat","Holds −5 °C and fits one module","1","1","buy"],
+  ["bench","Cable and lugs","35 mm² for the 120 A path","3 m","1","buy"],
+  ["bench","Bidirectional high-voltage supply","300 V, ±120 A, for the full pack; likely rented","1","3","buy"],
+  ["bench","Insulated gloves and tools, insulation tester","Rated for 1000 V","1 set","3","buy"]
+];
+let partFilter = "all"; const prices = store.get("plp-prices", {});
+function qnum(q){ const m = String(q).match(/^[\d.]+/); return m ? parseFloat(m[0]) : 0; }
+function renderParts(){
+  $("partChips").innerHTML = [["all","All"]].concat(Object.entries(CATS)).concat([["need","Not yet in hand"]]).map(c => `<button class="chip" data-f="${c[0]}" aria-pressed="${partFilter === c[0]}">${c[1]}</button>`).join("");
+  let h = `<tr><th>Part</th><th>Quantity</th><th>From stage</th><th>Status</th><th>Unit price</th><th>Line total</th></tr>`, shown = 0, lastCat = "";
+  PARTS.forEach((p, i) => {
+    if (partFilter === "need" ? (p[5] === "have" || p[5] === "oem") : (partFilter !== "all" && p[0] !== partFilter)) return;
+    if (p[0] !== lastCat) { h += `<tr class="cat"><td colspan="6">${CATS[p[0]]}</td></tr>`; lastCat = p[0]; }
+    const pr = prices[i] || "", lt = pr && qnum(p[3]) ? (parseFloat(pr)*qnum(p[3])).toFixed(2) : "";
+    h += `<tr><td>${p[1]}<small>${p[2]}</small></td><td class="v">${p[3]}</td><td class="v">${p[4]}</td><td><span class="pill ${ST[p[5]][0]}">${ST[p[5]][1]}</span></td>` +
+      `<td><input class="price" id="price-${i}" data-i="${i}" type="number" min="0" step="0.01" value="${pr}" aria-label="Unit price for ${p[1]}"></td><td class="v" id="lt-${i}">${lt}</td></tr>`;
+    shown++;
+  });
+  $("partTable").innerHTML = h; $("partCount").textContent = shown + " of " + PARTS.length + " parts shown"; totalParts();
+}
+function totalParts(){ let t = 0; PARTS.forEach((p, i) => { const v = parseFloat(prices[i]); if (v > 0) t += v*qnum(p[3]); }); $("partTotal").textContent = t.toFixed(2); }
+$("partChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { partFilter = b.dataset.f; renderParts(); } });
+$("partTable").addEventListener("input", e => { const el = e.target.closest(".price"); if (!el) return; const i = +el.dataset.i; prices[i] = el.value; store.set("plp-prices", prices);
+  const v = parseFloat(el.value), q = qnum(PARTS[i][3]); $("lt-" + i).textContent = v > 0 && q ? (v*q).toFixed(2) : ""; totalParts(); });
+
+/* ---------- build ---------- */
+const PHASES = [
+  {t:"Measure the car and prove the charge limit", v:"Stock car, stock pack", tools:"Raspberry Pi 4 with a two-channel CAN board, OBD-II lead, Dr. Prius, tape measure",
+   gate:"Regen follows the lowered limit, braking feels normal and no fault codes set. If the car ignores the limit, stop here: this cell cannot be used at this pack size.",
+   s:["Log a full-throttle run in Dr. Prius and record the peak discharge current. Others have seen up to 172 A.",
+      "Capture the CAN bus at the OBD port and find frame 0x3CB. Confirm which bytes hold the discharge limit, charge limit and state of charge.",
+      "Without cutting wires, send a modified copy of 0x3CB straight after each original, with the charge limit lowered to 80, then 50, 30 and 20 A. Closed course, low speed.",
+      "Watch regen current at each step. Record how far it overshoots the limit and for how long.",
+      "Repeat with the two-port gateway wired into the battery ECU's CAN lines, then try the discharge limit and the state of charge.",
+      "Open the battery case and measure the inside: length, width, height, and where the junction block and ECU sit."]},
+  {t:"Inspect and test the cells", v:"Up to 4.2 V", tools:"Resistance meter, scale, caliper, electronic load, adjustable supply, temperature sensors, enclosure",
+   gate:"Sample cells give at least 4900 mAh at 1 A and 4800 mAh at 10 A, and the charge-acceptance table is filled in.",
+   s:["Number every cell and record the code on the can. Set aside any cell from a different lot.",
+      "Check each cell: no dents, sleeve damage or smell; 72.0 g or less; within 30 mV and 1.5 mΩ of the lot median; 14 mΩ or less.",
+      "On five sample cells, measure capacity at 1 A and at 10 A.",
+      "Measure DC resistance from 10 s pulses at 5, 10 and 24 A, at 20, 50 and 80 % charge.",
+      "Apply charge pulses of 3, 4, 6 and 10 A for 10 s and for 30 s. Stop any pulse that reaches 4.20 V.",
+      "Discharge one cell at 24 A with a 75 °C stop, then run the one-hour hybrid micro-cycle."]},
+  {t:"Prove the BMS on a cell simulator", v:"No cells connected", tools:"Tiny BMS, adjustable 9–18 V supply, resistors, potentiometers, multimeter, oscilloscope",
+   gate:"Every protection trips at its setting, and the fault output drops the contactor relay on every fault.",
+   s:["Build a four-step resistor ladder across the supply to stand in for the four groups. Load the settings from the Testing chapter.",
+      "Compare the BMS readings with the multimeter at 3.0, 3.6 and 4.2 V. They should agree within 5 mV.",
+      "Raise one step until the over-voltage trip (4.25 V), then lower it until the under-voltage trip (2.80 V). Repeat on all four.",
+      "Replace each temperature sensor with a potentiometer. Confirm charging is blocked below +2 °C and above 45 °C.",
+      "Open and short each sensor input. Charging must be blocked both times.",
+      "Find the output that follows the fault state and confirm it drops the contactor relay on every fault above."]},
+  {t:"Build one module", v:"16.8 V", tools:"Spot welder, holders, nickel and copper strip, insulating rings, fish paper, posts, fuses, sensors",
+   gate:"Group voltages within 5 mV, module impedance 14 mΩ or less, polarity checked twice by two people.",
+   s:["Pick 20 cells and sort them into four groups of five whose impedance sums agree within 2 %.",
+      "Charge every cell on its own to 3.65 V and rest for an hour. All 20 must be within 5 mV before any are joined.",
+      "Set the weld on scrap cells. Pull the strip off: it should tear and leave the weld on the cell every time.",
+      "Fit an insulating ring on every positive end.",
+      "Load the holders: groups 1 and 3 negative-up, groups 2 and 4 positive-up. Check every cell against the drawing, then have a second person check.",
+      "Weld the two bottom strips: group 1 plus to group 2 minus, and group 3 plus to group 4 minus. Four welds on each cell end.",
+      "Weld the top strips and the rear U-turn strap, which joins group 2 plus to group 3 minus.",
+      "Lay copper over the nickel on all three series links. Nickel alone is too thin for 120 A.",
+      "Fit sense leads B0 to B4, each with a 1 A fuse at the cell end. Check the order with a meter.",
+      "Fit one temperature sensor on a centre cell and one on a corner cell.",
+      "Fit the minus and plus posts on the front and the hold-down lug on the rear. Fit the 150 A fuse on the plus post and cap both posts.",
+      "Measure each group voltage and the module impedance. Photograph the module and record which cell is where."]},
+  {t:"Test the module", v:"16.8 V, 120 A", tools:"X16 charger, electronic load, 120 A load bank, contactor, shunt, Arduino, freezer",
+   gate:"Every item in the Stage 1 exit gate. The charge limit and the parallel count are chosen from the results.",
+   s:["Charge fully at 15 A, then again at 20 A. Record time, amp-hours, temperature rise and the spread between groups.",
+      "Measure capacity at 5 A (at least 24.5 Ah) and at 25 A (at least 24.0 Ah).",
+      "Move the over-voltage trip to 4.00 V and the under-voltage trip to 3.50 V, confirm each trips on the real module, and put them back.",
+      "Cool the module to −5 °C and ask for a charge: none must flow. Warm it slowly; charging may start only when every cell reads 0 °C or more.",
+      "Pull 120 A for 10 s at 80, 50 and 30 % charge. No cell under 2.8 V, no more than 3 °C of rise per pulse, no joint more than 10 °C hotter than the cells.",
+      "Run the one-hour micro-cycle in still air, then with a fan. The hottest cell must settle below 60 °C.",
+      "Unbalance one group by 0.5 Ah and time how long balancing takes. Measure standby current. Leave the module a week and compare group voltages."]},
+  {t:"Design the real module board and run two modules in series", v:"33.6 V", tools:"Spare battery ECU, master controller, gateway, second module",
+   gate:"The master sets the right charge limit in every condition, and the gateway goes silent when it is stopped.",
+   s:["Design the module BMS board: four voltages, two temperatures, balancing, an isolated link, and no switch in the high-voltage path.",
+      "Add a fusible link for every cell and settle the final holder and bus-bar design.",
+      "Build a second module and connect the two in series with the master, the gateway and a spare battery ECU on the bench.",
+      "Check the charge limit the master sends in each case: normal, a cell near 4.15 V, cold, hot, and a module board gone silent.",
+      "Stop the gateway and the master in turn. The gateway must stop forwarding, never pass the original limit through."]},
+  {t:"Assemble the pack", v:"235 V", tools:"Insulated gloves and tools, insulation tester, bidirectional high-voltage supply",
+   gate:"Insulation and high-voltage withstand tests pass, and every pack-level protection has been shown to work on the bench.",
+   s:["Buy all 280 cells from one lot and repeat the cell, build and test phases for every module.",
+      "Bring all 14 modules to the same voltage, within 0.05 V of each other, before any are joined.",
+      "Fit the modules in the case and bolt every hold-down lug.",
+      "With the service plug out, fit the bus bars one at a time from module 1 outward. Cover each bar as soon as it is on.",
+      "Connect the sense harness: one module per input. Measure all 14 voltages at the connector before plugging it into the ECU.",
+      "Connect pack minus and pack plus to the junction block.",
+      "Test insulation from the pack to the case. Fit the service plug last."]},
+  {t:"Fit the pack to the car", v:"235 V", tools:"Dr. Prius or Techstream, CAN logger, closed course",
+   gate:"No fault codes, charge current never above the limit, no cell outside its limits, and the hard stop never needed.",
+   s:["Fit the pack with the service plug out. Connect the gateway, then fit the plug.",
+      "Switch to READY without driving. Check for fault codes and read the 14 block voltages.",
+      "Drive on a closed course with logging on and the hard stop armed.",
+      "Check the log: regen stays at or under the limit, cell voltages and temperatures stay inside the Testing chapter's limits.",
+      "Measure fuel economy against the figure for the original pack."]},
+  {t:"Replace the battery ECU and validate", v:"235 V", tools:"Thermal chamber, test facility for destructive tests",
+   gate:"Evidence that the pack is fit for the road.",
+   s:["Extend the gateway until it generates every battery message itself, then unplug the original battery ECU.",
+      "Test hot and cold, including a parked-car soak, and under vibration.",
+      "Run cycle and calendar ageing on sample modules.",
+      "Have a single-cell failure test done at a facility equipped for it, to show one cell does not take the pack with it."]}
+];
+const ticks = store.get("plp-ticks", {});
+function renderBuild(){
+  const open = new Set([...document.querySelectorAll("#phases details[open]")].map(d => d.dataset.n));
+  let all = 0, done = 0, h = "";
+  PHASES.forEach((p, n) => {
+    const d = p.s.filter((_, i) => ticks[n + "-" + i]).length; all += p.s.length; done += d;
+    h += `<details class="panel phase${d === p.s.length ? " done" : ""}" data-n="${n}"${open.has(String(n)) ? " open" : ""}><summary><span class="pn">${n}</span><span class="pt"><b>${p.t}</b><span>${p.v}</span></span><span class="pc">${d} / ${p.s.length}</span></summary>` +
+      `<div class="pb"><ul class="steps">${p.s.map((t, i) => `<li><label><input type="checkbox" id="tick-${n}-${i}" data-k="${n}-${i}"${ticks[n + "-" + i] ? " checked" : ""}><span>${t}</span></label></li>`).join("")}</ul>` +
+      `<dl class="kv"><dt>You need</dt><dd>${p.tools}</dd><dt>Do not go on until</dt><dd>${p.gate}</dd></dl></div></details>`;
+  });
+  $("phases").innerHTML = h;
+  const pct = all ? Math.round(done/all*100) : 0, txt = done + " of " + all + " steps ticked";
+  $("buildBar").style.width = $("homeBar").style.width = pct + "%"; $("buildProg").textContent = txt; $("homeProg").textContent = txt + ". Open the Build chapter to tick steps off.";
+}
+$("phases").addEventListener("change", e => { const el = e.target.closest("input[data-k]"); if (!el) return; if (el.checked) ticks[el.dataset.k] = 1; else delete ticks[el.dataset.k]; store.set("plp-ticks", ticks); renderBuild(); });
+$("expandAll").addEventListener("click", () => { const ds = [...document.querySelectorAll("#phases details")], anyClosed = ds.some(d => !d.open); ds.forEach(d => { d.open = anyClosed; }); $("expandAll").textContent = anyClosed ? "Close all" : "Open all"; });
+const ask = on => { $("resetAsk").hidden = !on; $("resetBtn").hidden = on; };
+$("resetBtn").addEventListener("click", () => ask(true)); $("resetNo").addEventListener("click", () => ask(false));
+$("resetYes").addEventListener("click", () => { Object.keys(ticks).forEach(k => delete ticks[k]); store.set("plp-ticks", ticks); ask(false); renderBuild(); });
+
+/* ---------- sources ---------- */
+$("srcList").innerHTML = [
+  ["EAA-PHEV wiki: Prius battery ECU CAN messages","http://www.eaa-phev.org/wiki/Prius_PHEV_TechInfo"],
+  ["PriusChat: Lithium battery for Prius, a Gen 2 project","https://www.priuschat.com/threads/project-lithium-battery-for-prius.246956/"],
+  ["PriusChat: My version of Li-ion modules, and the criticism of it","https://priuschat.com/posts/3566081"],
+  ["PriusChat: LiBSU, a battery computer for lithium","https://priuschat.com/goto/post?id=3456457"],
+  ["PriusChat: Headway LiFePO4 70S pack in a Gen 2","https://priuschat.com/threads/hv-battery-headway-38120hp-lifepo4-70s-pack.228124/"],
+  ["PriusChat: measured currents on a Gen 2 pack","https://priuschat.com/threads/just-another-hv-battery-thread-and-experiments.187119/page-2"],
+  ["PriusChat: battery ECU teardown","https://www.priuschat.com/threads/battery-ecu-secrets-and-teardown-warning-geek-content.85987/"],
+  ["GitHub: Honda Insight LiBCM, a working lithium battery computer for another hybrid","https://github.com/doppelhub/Honda_Insight_LiBCM"],
+  ["batterydesign.net: Prius Gen 2 battery sizes","https://www.batterydesign.net/toyota-prius-gen-2-battery/"],
+  ["myprius.co.za: module dimensions","https://myprius.co.za/technical.htm"],
+  ["Enepaq Tiny BMS s516 datasheet","https://media.digikey.com/pdf/Data%20Sheets/UAB%20Enepaq/TinyBMSv2.1-30A.pdf"]
+].map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("");
+$("docList").innerHTML = [
+  ["Development plan","docs/DEVELOPMENT_PLAN.md","requirements, sizing, architecture, risks"],
+  ["Stage 1 test procedure","docs/STAGE1_TEST_PROCEDURE.md","every bench step with its pass figure"],
+  ["Prior work","docs/PRIOR_WORK.md","what others built, the CAN messages, reported failures"],
+  ["Project prompt","docs/PROJECT_PROMPT.md","context for continuing the project in a later session"]
+].map(d => `<li><a href="${REPO}${d[1]}" target="_blank" rel="noopener">${d[0]}</a>: ${d[2]}</li>`).join("");
+
+renderParts(); renderBuild(); route();
+})();
+</script>
