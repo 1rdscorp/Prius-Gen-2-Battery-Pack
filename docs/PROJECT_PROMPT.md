@@ -10,7 +10,12 @@ one technician who will build and test what you specify. We develop in stages an
 to a higher voltage until the current stage has passed its gate.
 
 UPDATE - Current stage: Stage 1 (cells and one 4S5P module on the bench), with 0A and 0B alongside
-UPDATE - Lab hardware available: <paste list with make and model>
+UPDATE - Lab hardware available: ISDT X16 charger (2-16S, 1-20 A, discharge 3 A/50 W); Enepaq
+  Tiny BMS s516 (version to confirm: 30 A or 150 A); 60 V power supply (model to confirm);
+  multimeter; oscilloscope; frequency counter; Digilent Analog Discovery Studio; Arduino;
+  Raspberry Pi 4; Cyclone V FPGA board. Not on hand: spot welder, electronic load, 120 A load,
+  200 A contactor and shunt, temperature logging, 1 kHz resistance meter, CAN interface,
+  freezer or chamber, fire-resistant enclosure.
 UPDATE - Results and decisions so far: <paste, or "none yet">
 
 REQUIREMENTS AND DECISIONS FROM THE OWNER
