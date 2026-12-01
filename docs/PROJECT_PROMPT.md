@@ -11,11 +11,12 @@ to a higher voltage until the current stage has passed its gate.
 
 UPDATE - Current stage: Stage 1 (cells and one 4S5P module on the bench), with 0A and 0B alongside
 UPDATE - Lab hardware available: ISDT X16 charger (2-16S, 1-20 A, discharge 3 A/50 W); Enepaq
-  Tiny BMS s516 (version to confirm: 30 A or 150 A); 60 V power supply (model to confirm);
-  multimeter; oscilloscope; frequency counter; Digilent Analog Discovery Studio; Arduino;
-  Raspberry Pi 4; Cyclone V FPGA board. Not on hand: spot welder, electronic load, 120 A load,
-  200 A contactor and shunt, temperature logging, 1 kHz resistance meter, CAN interface,
-  freezer or chamber, fire-resistant enclosure.
+  Tiny BMS s516, 30 A version (30 A cont. / 60 A peak discharge, 20 A charge); 30 A electronic
+  load (power rating to confirm); spot welder; 1 kHz battery resistance meter; fire-resistant
+  enclosure with emergency stop; 60 V power supply (model to confirm); multimeter;
+  oscilloscope; frequency counter; Digilent Analog Discovery Studio; Arduino; Raspberry Pi 4;
+  Cyclone V FPGA board. Not on hand: 120 A load, 200 A contactor and shunt, temperature
+  sensors, scale and caliper, freezer or chamber, CAN interface.
 UPDATE - Results and decisions so far: <paste, or "none yet">
 
 REQUIREMENTS AND DECISIONS FROM THE OWNER
