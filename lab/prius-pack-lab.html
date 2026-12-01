@@ -185,7 +185,7 @@ table{border-collapse:collapse;width:100%}
     <section class="panel stage">
       <div class="tools">
         <div class="seg" role="group" aria-label="Camera view">
-          <button data-view="iso" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">Top</button><button data-view="front" aria-pressed="false">Front</button><button data-view="rear" aria-pressed="false">Rear</button><button data-view="side" aria-pressed="false">Fan end</button>
+          <button data-view="iso" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">Top</button><button data-view="bottom" aria-pressed="false">Bottom</button><button data-view="under" aria-pressed="false">Underside 3D</button><button data-view="front" aria-pressed="false">Front</button><button data-view="rear" aria-pressed="false">Rear</button><button data-view="side" aria-pressed="false">Fan end</button>
         </div>
         <div class="seg" role="group" aria-label="Colour cells by">
           <button data-mode="temp" aria-pressed="true">Temperature</button><button data-mode="volt" aria-pressed="false">Voltage</button><button data-mode="group" aria-pressed="false">Series groups</button><button data-mode="plain" aria-pressed="false">Plain</button>
@@ -207,7 +207,7 @@ table{border-collapse:collapse;width:100%}
         </div>
         <div class="hud bl">
           <div class="scale"><span class="num" id="scLo"></span><i id="scBar"></i><span class="num" id="scHi"></span></div>
-          <div class="hint" id="fitHint">Drag to rotate · scroll to zoom · right-drag to pan · click a part</div>
+          <div class="hint" id="fitHint">Drag to rotate, also from underneath · scroll to zoom · right-drag to pan · click a part</div>
         </div>
         <div class="card" id="info" hidden>
           <button class="x" id="infoX" aria-label="Close details">✕</button>
@@ -468,7 +468,7 @@ function fit(c, d){
 
 /* ---------- 3D ---------- */
 const G = {az:-0.55, el:1.0, dist:11, mode:"temp", dirty:true, explode:0, flow:true, air:true, labels:true, bus:true, xray:false, lid:false, target:null};
-const VIEWS = {iso:[-0.55,1.0], top:[0,0.03], front:[0,1.5], rear:[Math.PI,1.5], side:[-Math.PI/2,1.45]};
+const VIEWS = {iso:[-0.55,1.0], top:[0,0.03], bottom:[0,Math.PI - 0.03], under:[-0.55,2.25], front:[0,1.5], rear:[Math.PI,1.5], side:[-Math.PI/2,1.45]};
 const GROUP_COL = ["#257de0","#f47230","#00b894","#f2a600"];
 let renderer, scene, camera, root, D = null, CFG = null, LINKS = [], SVC = 0, selected = null;
 let mods3 = [], bars = [], pickables = [], labels = [], cableGroup, lidMesh, fanRotor, airPts, flowPts, flowPath = null, airSeed = [], mats = {};
@@ -481,13 +481,14 @@ function init3D(){
   camera = new THREE.PerspectiveCamera(36, 2, 0.1, 300);
   scene.add(new THREE.AmbientLight(0xffffff, 0.8));
   const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(4, 10, 8); scene.add(dl);
+  const ul = new THREE.DirectionalLight(0xffffff, 0.45); ul.position.set(-3, -9, -5); scene.add(ul);
   const v = $("view"), pts = new Map(), ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let pinch = 0, moved = 0;
   v.addEventListener("pointerdown", e => { if (e.target.closest("button,.card")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; G.pan = e.button === 2 || e.shiftKey; });
   v.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return;
     const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
     if (pts.size === 1 && G.pan && G.target) { const k = G.dist*0.0013; G.target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), -dx*k).addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), dy*k); }
-    else if (pts.size === 1) { G.az -= dx*0.008; G.el = clamp(G.el - dy*0.006, 0.03, 1.55); setView(null); }
+    else if (pts.size === 1) { G.az -= dx*0.008; G.el = clamp(G.el - dy*0.006, 0.03, Math.PI - 0.03); setView(null); }
     else if (pts.size === 2) { const a = [...pts.values()], dd = Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]); if (pinch) G.dist = clamp(G.dist*pinch/dd, 3, 40); pinch = dd; }
     G.dirty = true;
   });
@@ -538,7 +539,7 @@ function buildScene(c){
   const caseMat = std(css("--tray"), {transparent:true, opacity:0.10, side:THREE.DoubleSide, depthWrite:false});
   box(cl, ch, cw, caseMat, root, 0, ch/2, 0);
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(cl, ch, cw)), new THREE.LineBasicMaterial({color:new THREE.Color(css("--stage-line"))})); edge.position.y = ch/2; root.add(edge);
-  box(cl, 0.03, cw, std(css("--tray")), root, 0, 0.015, 0);
+  G.floor = box(cl, 0.03, cw, std(css("--tray")), root, 0, 0.015, 0);
   lidMesh = box(cl, 0.03, cw, std(css("--tray"), {transparent:true, opacity:0.55}), root, 0, ch, 0);
   // modules
   // One cell: sleeve, bare steel base (negative), white insulator ring, crimped cap and raised button (positive).
@@ -694,7 +695,10 @@ function render3D(){
   camera.aspect = w/h; camera.updateProjectionMatrix();
   const t = G.target || new THREE.Vector3(0, 0.9, 0);
   camera.position.set(t.x + G.dist*Math.sin(G.el)*Math.sin(G.az), t.y + G.dist*Math.cos(G.el), t.z + G.dist*Math.sin(G.el)*Math.cos(G.az));
-  camera.lookAt(t); renderer.render(scene, camera);
+  camera.lookAt(t);
+  // from underneath, take the case floor away and thin the holders so the cell bases and bottom strips show
+  const below = G.el > Math.PI/2; if (G.floor) G.floor.visible = !below; if (mats.holder) mats.holder.opacity = G.xray ? 0.15 : below ? 0.22 : 0.6;
+  renderer.render(scene, camera);
   if (G.labels) { const q = new THREE.Vector3(); labels.forEach(L => { q.copy(L.pos).project(camera); const ok = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05; L.el.style.display = ok ? "" : "none"; if (ok) { L.el.style.left = ((q.x + 1)/2*w).toFixed(1) + "px"; L.el.style.top = ((1 - q.y)/2*h).toFixed(1) + "px"; } }); }
 }
 
