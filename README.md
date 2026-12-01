@@ -6,6 +6,20 @@ Samsung SDI INR21700-50S cells and developed in stages.
 Baseline under evaluation: 14 modules of 4S5P (56S5P, 201.6 V nominal, 235 V full, 25 Ah, 5.0 kWh),
 with the car's regen held to what the cells are rated for by a CAN gateway on the OEM battery ECU.
 
+## Prius Pack Lab
+
+Interactive 3D model of the pack: build a configuration, run a drive cycle, and check it against
+the cell and car limits.
+
+**Run it: https://1rdscorp.github.io/Prius-Gen-2-Battery-Pack/lab/prius-pack-lab.html**
+
+Use a desktop browser. The page needs an internet connection to load its 3D library. It is
+served from this repository by GitHub Pages, so it updates when `main` changes. The source is
+[lab/prius-pack-lab.html](lab/prius-pack-lab.html), a single file that also runs if you download
+it and open it from disk.
+
+It is a first-order model on assumed values, not a substitute for the bench tests.
+
 ## Documents
 
 | Document | Purpose |
