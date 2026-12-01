@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .sl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .sl input{width:90px;accent-color:var(--accent)}
-.view{position:relative;background:var(--stage);height:460px;touch-action:none;cursor:grab;overflow:hidden}
+.view{position:relative;background:var(--stage);height:620px;touch-action:none;cursor:grab;overflow:hidden}
 .view:active{cursor:grabbing}
 .view canvas{display:block;width:100%;height:100%}
 @media (max-width:980px){.view{height:340px}}
@@ -207,7 +207,7 @@ table{border-collapse:collapse;width:100%}
         </div>
         <div class="hud bl">
           <div class="scale"><span class="num" id="scLo"></span><i id="scBar"></i><span class="num" id="scHi"></span></div>
-          <div class="hint" id="fitHint">Drag to rotate · click a part</div>
+          <div class="hint" id="fitHint">Drag to rotate · scroll to zoom · right-drag to pan · click a part</div>
         </div>
         <div class="card" id="info" hidden>
           <button class="x" id="infoX" aria-label="Close details">✕</button>
@@ -481,11 +481,12 @@ function init3D(){
   scene.add(new THREE.AmbientLight(0xffffff, 0.8));
   const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(4, 10, 8); scene.add(dl);
   const v = $("view"), pts = new Map(), ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let pinch = 0, moved = 0;
-  v.addEventListener("pointerdown", e => { if (e.target.closest("button,.card")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; });
+  v.addEventListener("pointerdown", e => { if (e.target.closest("button,.card")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; G.pan = e.button === 2 || e.shiftKey; });
   v.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return;
     const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
-    if (pts.size === 1) { G.az -= dx*0.008; G.el = clamp(G.el - dy*0.006, 0.03, 1.55); setView(null); }
+    if (pts.size === 1 && G.pan && G.target) { const k = G.dist*0.0013; G.target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), -dx*k).addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), dy*k); }
+    else if (pts.size === 1) { G.az -= dx*0.008; G.el = clamp(G.el - dy*0.006, 0.03, 1.55); setView(null); }
     else if (pts.size === 2) { const a = [...pts.values()], dd = Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]); if (pinch) G.dist = clamp(G.dist*pinch/dd, 3, 40); pinch = dd; }
     G.dirty = true;
   });
@@ -499,6 +500,8 @@ function init3D(){
     }
   };
   v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  v.addEventListener("wheel", e => { e.preventDefault(); G.dist = clamp(G.dist*(1 + e.deltaY*0.001), 3, 40); G.dirty = true; }, {passive:false});
+  v.addEventListener("contextmenu", e => e.preventDefault());
   $("zin").addEventListener("click", () => { G.dist = clamp(G.dist*0.85, 3, 40); G.dirty = true; });
   $("zout").addEventListener("click", () => { G.dist = clamp(G.dist/0.85, 3, 40); G.dirty = true; });
   new ResizeObserver(() => { G.dirty = true; }).observe(v);
