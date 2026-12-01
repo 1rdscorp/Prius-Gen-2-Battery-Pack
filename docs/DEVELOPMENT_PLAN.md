@@ -428,9 +428,12 @@ Ordered by how much each one changes the design.
 14. **Cell sourcing** — one production lot for the whole pack, from a supplier that can show
     traceability. Counterfeit 50S cells are common. Incoming inspection is the first step of Stage 1.
 15. **Interconnect design** — spot-welded only, sized for 24 A per cell and 120 A between groups.
-16. **Packaging** — 280 cells in the OEM case. Each OEM module is about 285 x 106 x 19.6 mm
-    (**to verify**), so the 28-module stack is roughly 550 x 285 x 106 mm. Whether 280 upright
-    21700 cells with holders, bus bars and boards fit that is a Stage 2 layout job.
+16. **Packaging** — published OEM sizes, which differ between sources and are **to verify** on
+    the real case: each NiMH module 19.6 x 106 x 275 mm, so the 28-module stack is 549 x 275 x
+    106 mm; whole pack case about 864 x 406 x 191 mm (other listings give 940 to 1016 mm long).
+    A 4S5P module of upright cells in two staggered rows comes to about 45 x 270 x 89 mm, so 14
+    of them stack to about 626 mm: 77 mm longer than the OEM stack. They fit only if that length
+    can be found inside the case. The lab model shows this; measuring the case settles it.
 17. **Fuel economy** — reduced regen costs fuel. Measured in Stage 0B before committing.
 18. **Fault response in a moving car** — warn, then reduce limits, and open contactors only for
     a critical fault. Opening under load at speed is itself a hazard.

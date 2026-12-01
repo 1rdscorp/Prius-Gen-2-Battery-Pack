@@ -70,23 +70,45 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 3D stage */
 .stage{display:flex;flex-direction:column;overflow:hidden}
-.view{position:relative;background:var(--stage);height:420px;touch-action:none;cursor:grab}
-.view:active{cursor:grabbing}
-.view canvas{display:block;width:100%;height:100%}
-@media (max-width:980px){.view{height:320px}}
-.hud{position:absolute;display:flex;gap:6px;align-items:center}
-.hud.tl{top:10px;left:10px} .hud.tr{top:10px;right:10px} .hud.bl{bottom:10px;left:10px;right:10px;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:transparent;padding:5px 10px;font-size:12px}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12px}
+.tbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.sl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sl input{width:90px;accent-color:var(--accent)}
+.view{position:relative;background:var(--stage);height:460px;touch-action:none;cursor:grab;overflow:hidden}
+.view:active{cursor:grabbing}
+.view canvas{display:block;width:100%;height:100%}
+@media (max-width:980px){.view{height:340px}}
+.lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);font-family:var(--mono);font-size:10.5px;line-height:1;padding:3px 5px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--fg);white-space:nowrap}
+.lbl.mod{background:transparent;border:0;font-weight:600;padding:0}
+.hud{position:absolute;display:flex;gap:6px;align-items:center}
+.hud.tr{top:10px;right:10px} .hud.bl{bottom:10px;left:10px;right:10px;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
 .icon{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1}
 .scale{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px}
 .scale i{display:block;width:110px;height:8px;border-radius:4px}
 .hint{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--muted)}
+.card{position:absolute;right:10px;top:50px;width:min(300px,calc(100% - 20px));background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;z-index:4;cursor:default}
+.card h3{font-size:16px;margin:2px 26px 8px 0}
+.card .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.card dt{color:var(--muted)} .card dd{margin:0;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.card p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.card .x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:transparent}
+.card .act{margin-top:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:7px;padding:5px 10px;font-size:12.5px}
 .play{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
 .play button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:6px 14px;min-width:74px}
 .play input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
 .play .num{min-width:92px;text-align:right;font-size:12px}
+.links{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.links header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.links .row{display:flex;flex-wrap:wrap;gap:5px}
+.lk{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 7px;font-family:var(--mono);font-size:11.5px}
+.lk[aria-pressed="true"]{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.lk[aria-pressed="false"]{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
 .live{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
 .live div{background:var(--surface);padding:8px 14px}
 .live b{display:block;font-family:var(--mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -161,27 +183,47 @@ table{border-collapse:collapse;width:100%}
 
   <div class="bench">
     <section class="panel stage">
-      <div class="view" id="view">
-        <canvas id="gl" aria-label="3D view of the battery pack. Drag to rotate."></canvas>
-        <div class="hud tl">
-          <div class="seg" role="group" aria-label="Colour cells by">
-            <button id="mTemp" aria-pressed="true">Temperature</button>
-            <button id="mVolt" aria-pressed="false">Cell voltage</button>
-          </div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Camera view">
+          <button data-view="iso" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">Top</button><button data-view="front" aria-pressed="false">Front</button><button data-view="rear" aria-pressed="false">Rear</button><button data-view="side" aria-pressed="false">Fan end</button>
         </div>
+        <div class="seg" role="group" aria-label="Colour cells by">
+          <button data-mode="temp" aria-pressed="true">Temperature</button><button data-mode="volt" aria-pressed="false">Voltage</button><button data-mode="group" aria-pressed="false">Series groups</button>
+        </div>
+        <label class="sl" for="explode">Explode <input type="range" id="explode" min="0" max="100" value="0"></label>
+        <button class="tbtn" id="bAir" aria-pressed="true">Air flow</button>
+        <button class="tbtn" id="bFlow" aria-pressed="true">Current flow</button>
+        <button class="tbtn" id="bLabels" aria-pressed="true">Labels</button>
+        <button class="tbtn" id="bBus" aria-pressed="true">Bus bars</button>
+        <button class="tbtn" id="bXray" aria-pressed="false">X-ray</button>
+        <button class="tbtn" id="bLid" aria-pressed="false">Lid</button>
+      </div>
+      <div class="view" id="view">
+        <canvas id="gl" aria-label="3D view of the battery pack. Drag to rotate, click a part for details."></canvas>
+        <div class="lbls" id="labels"></div>
         <div class="hud tr">
           <button class="icon" id="zin" aria-label="Zoom in">+</button>
           <button class="icon" id="zout" aria-label="Zoom out">−</button>
         </div>
         <div class="hud bl">
           <div class="scale"><span class="num" id="scLo"></span><i id="scBar"></i><span class="num" id="scHi"></span></div>
-          <div class="hint" id="fitHint"></div>
+          <div class="hint" id="fitHint">Drag to rotate · click a part</div>
+        </div>
+        <div class="card" id="info" hidden>
+          <button class="x" id="infoX" aria-label="Close details">✕</button>
+          <div class="k" id="infoK"></div><h3 id="infoT"></h3><dl id="infoR"></dl><p id="infoN"></p>
+          <button class="act" id="infoA" hidden></button>
         </div>
       </div>
       <div class="play">
         <button id="playBtn">Play</button>
         <input type="range" id="scrub" min="0" max="100" value="100" aria-label="Time in the drive">
         <span class="num" id="tLabel"></span>
+      </div>
+      <div class="links">
+        <header><h2>Bus bars</h2><span><button class="tbtn" id="lkAll">Connect all</button> <button class="tbtn" id="lkNone">Disconnect all</button></span></header>
+        <div class="row" id="lkRow"></div>
+        <p class="fine" id="lkState"></p>
       </div>
       <div class="live" id="live"></div>
     </section>
@@ -221,7 +263,8 @@ table{border-collapse:collapse;width:100%}
           <li>Resistance, heat capacity and cooling are assumed values until Stage 1 measures them. Change them under Cell model.</li>
           <li>No cell-to-cell differences, ageing, lithium plating, balancing or bus-bar heating.</li>
           <li>The stock battery ECU's own state-of-charge behaviour is not modelled.</li>
-          <li>The case outline is the OEM module stack, about 550 × 285 × 106 mm, unverified. The fit test places upright cells in rectangular modules only.</li>
+          <li>Case and module-space sizes are published figures, and the sources disagree. Measure your own case and enter it under Case.</li>
+          <li>The inside of the case is schematic: fan, air path, junction block and ECU are placed for illustration, not from Toyota drawings.</li>
         </ul>
       </div>
       <div>
@@ -230,6 +273,7 @@ table{border-collapse:collapse;width:100%}
           <li>Samsung spec v0.2: charge 6 A continuous and 10 A step (3.8); discharge 25 A, or 45 A with an 80 °C cut (3.7); 4.20 V and 2.5 V (3.4, 3.9); charge 0 to 60 °C (3.15).</li>
           <li>Owner's measurements: 110 A regen for 10 to 30 s, 270 V peak on the stock pack; design ceiling 260 V.</li>
           <li>Reported by others, unverified: the car faults near 175 V; discharge peaks up to 172 A.</li>
+          <li>Published OEM sizes: module 19.6 × 106 × 275 mm, so 28 modules stack to 549 mm; pack case about 864 × 406 × 191 mm.</li>
         </ul>
       </div>
     </section>
@@ -267,9 +311,11 @@ const GROUPS = [
   ]}
 ];
 const ADV = [
-  {title:"Case", note:"Set these to your measured case.", fields:[
-    {id:"envL", label:"Length, mm", val:550},{id:"envW", label:"Width, mm", val:285},
-    {id:"envH", label:"Height, mm", val:106},{id:"pitch", label:"Cell pitch, mm", val:22.5}
+  {title:"Case", note:"Published sizes, which differ between sources. Set these to your measured case.", fields:[
+    {id:"caseL", label:"Case length, mm", val:864},{id:"caseW", label:"Case width, mm", val:406},
+    {id:"caseH", label:"Case height, mm", val:191},{id:"pitch", label:"Cell pitch, mm", val:22.5},
+    {id:"bayL", label:"OEM module stack, mm", val:549},{id:"bayW", label:"OEM module length, mm", val:275},
+    {id:"bayH", label:"OEM module height, mm", val:106}
   ]},
   {title:"Cell model", note:"Replace with Stage 1 results.", fields:[
     {id:"r0", label:"DC resistance at 25 °C, mΩ", val:18},{id:"cth", label:"Heat capacity, J/K", val:66},
@@ -313,7 +359,8 @@ function readCfg(){
   const n = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
   const c = {mods:n("mods"), par:n("par"), cool:$("cool").value, scen:$("scen").value, pd:n("pd"), pr:n("pr"), tamb:n("tamb"), soc0:n("soc0"),
     dur:n("dur")*60, gw:$("gw").checked, ccl:n("ccl"), cdl:n("cdl"), soct:n("soct"),
-    envL:Math.max(50,n("envL")), envW:Math.max(50,n("envW")), envH:Math.max(20,n("envH")), pitch:clamp(n("pitch"),21.3,40),
+    caseL:Math.max(200,n("caseL")), caseW:Math.max(150,n("caseW")), caseH:Math.max(100,n("caseH")), pitch:clamp(n("pitch"),21.3,40),
+    bayL:Math.max(50,n("bayL")), bayW:Math.max(50,n("bayW")), bayH:Math.max(50,n("bayH")),
     r0:Math.max(1,n("r0"))/1000, cth:Math.max(5,n("cth")), hStill:Math.max(0.001,n("hStill")), hFan:Math.max(0.001,n("hFan")), log:$("log").value};
   GROUPS.forEach(g => g.fields.forEach(f => { if (!f.type) $(f.id+"Out").textContent = $(f.id).value + f.unit; }));
   $("ccl").disabled = $("cdl").disabled = !c.gw;
@@ -370,7 +417,8 @@ function simulate(c){
     let want = dem(t);
     if (Math.abs(want) < 25) want += clamp((soc - c.soct)*1.5, -15, 15);
     let I = want;
-    if (c.gw) {
+    if (c.open) I = 0;
+    else if (c.gw) {
       if (Tmin < 2) cold = true; else if (Tmin >= 5) cold = false;
       if (Tmax > 45) hot = true; else if (Tmax < 40) hot = false;
       let ccl = Math.min(c.ccl, Math.max(0, (4.15 - ocv)/rmax*Np));
@@ -402,108 +450,262 @@ function simulate(c){
   return o;
 }
 
-/* ---------- fit in the case ---------- */
-function layout(c){
-  const cells = 4*c.par, p = c.pitch, shapes = [];
-  for (let a = 1; a <= cells; a++) if (cells % a === 0) shapes.push([a, cells/a]);
-  let best = null;
-  shapes.forEach(sh => {
-    const nx = Math.floor(c.envL/(sh[0]*p)), nz = Math.floor(c.envW/(sh[1]*p)), n = nx*nz;
-    const score = n*100 - Math.abs(sh[0]-sh[1]);
-    if (!best || score > best.score) best = {a:sh[0], b:sh[1], nx, nz, n, score};
-  });
-  best.fit = Math.min(best.n, c.mods);
-  best.tall = c.envH >= 70.6 + 15;
-  best.fill = c.mods*cells*p*p/(c.envL*c.envW);
-  return best;
+/* ---------- module geometry and fit ---------- */
+// One module: 4 groups of P cells, upright, in two staggered rows. Groups run down row A and back up row B,
+// so the module's minus and plus both land on the front. All sizes in mm.
+function dims(c){
+  const p = c.pitch, dx = 0.866*p, t = 21.25 + dx + 3, cols = 2*c.par, len = (cols + 0.5)*p + 34, h = 70.6 + 18, step = t + 1;
+  return {p, dx, t, cols, len, h, step, stack:c.mods*step};
+}
+function fit(c, d){
+  const over = [], inCase = d.stack <= c.caseL - 60 && d.len <= c.caseW - 10 && d.h <= c.caseH - 10;
+  if (d.stack > c.bayL) over.push((d.stack - c.bayL).toFixed(0) + " mm longer than the OEM stack");
+  if (d.len > c.bayW) over.push((d.len - c.bayW).toFixed(0) + " mm longer than an OEM module");
+  if (d.h > c.bayH) over.push((d.h - c.bayH).toFixed(0) + " mm taller than an OEM module");
+  return {st: !inCase ? "bad" : over.length ? "warn" : "ok", over, inCase};
 }
 
 /* ---------- 3D ---------- */
-const G = {az:-0.75, el:1.0, dist:9.5, mode:"temp", dirty:true};
-let renderer, scene, camera, cellMesh, packGroup, cellModule = [];
+const G = {az:-0.55, el:1.0, dist:11, mode:"temp", dirty:true, explode:0, flow:true, air:true, labels:true, bus:true, xray:false, lid:false, target:null};
+const VIEWS = {iso:[-0.55,1.0], top:[0,0.03], front:[0,1.5], rear:[Math.PI,1.5], side:[-Math.PI/2,1.45]};
+const GROUP_COL = ["#257de0","#f47230","#00b894","#f2a600"];
+let renderer, scene, camera, root, D = null, CFG = null, LINKS = [], SVC = 0, selected = null;
+let mods3 = [], bars = [], pickables = [], labels = [], cableGroup, lidMesh, fanRotor, airPts, flowPts, flowPath = null, airSeed = [], mats = {};
+const S = 0.01, YB = 0.30;
 function init3D(){
   if (!window.THREE) { $("fitHint").textContent = "3D view could not load"; return; }
   renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(38, 2, 0.1, 200);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-  const d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(4, 9, 6); scene.add(d);
-  const v = $("view"), pts = new Map(); let pinch = 0;
-  v.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  camera = new THREE.PerspectiveCamera(36, 2, 0.1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(4, 10, 8); scene.add(dl);
+  const v = $("view"), pts = new Map(), ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let pinch = 0, moved = 0;
+  v.addEventListener("pointerdown", e => { if (e.target.closest("button,.card")) return; v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; });
   v.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return;
-    const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { G.az += dx*0.008; G.el = clamp(G.el - dy*0.006, 0.12, 1.5); }
-    else if (pts.size === 2) { const a = [...pts.values()], dd = Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]); if (pinch) G.dist = clamp(G.dist*pinch/dd, 3, 30); pinch = dd; }
+    const p = pts.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if (pts.size === 1) { G.az -= dx*0.008; G.el = clamp(G.el - dy*0.006, 0.03, 1.55); setView(null); }
+    else if (pts.size === 2) { const a = [...pts.values()], dd = Math.hypot(a[0][0]-a[1][0], a[0][1]-a[1][1]); if (pinch) G.dist = clamp(G.dist*pinch/dd, 3, 40); pinch = dd; }
     G.dirty = true;
   });
-  const up = e => { pts.delete(e.pointerId); pinch = 0; };
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0;
+    if (moved < 6 && e.type === "pointerup") {
+      const r = v.getBoundingClientRect(); mouse.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1);
+      ray.setFromCamera(mouse, camera);
+      const hit = ray.intersectObjects(pickables.filter(o => o.visible && (!o.parent || o.parent.visible)), false)[0];
+      selected = hit ? hit.object.userData : null; showInfo();
+    }
+  };
   v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
-  $("zin").addEventListener("click", () => { G.dist = clamp(G.dist*0.85, 3, 30); G.dirty = true; });
-  $("zout").addEventListener("click", () => { G.dist = clamp(G.dist/0.85, 3, 30); G.dirty = true; });
+  $("zin").addEventListener("click", () => { G.dist = clamp(G.dist*0.85, 3, 40); G.dirty = true; });
+  $("zout").addEventListener("click", () => { G.dist = clamp(G.dist/0.85, 3, 40); G.dirty = true; });
   new ResizeObserver(() => { G.dirty = true; }).observe(v);
 }
-function buildPack(c, L){
+function setView(name){
+  if (name) { G.az = VIEWS[name][0]; G.el = VIEWS[name][1]; G.dirty = true; }
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name));
+}
+function addLabel(text, cls){ const el = document.createElement("span"); el.className = "lbl " + (cls || ""); el.textContent = text; $("labels").appendChild(el); const L = {el, pos:new THREE.Vector3()}; labels.push(L); return L; }
+function box(w, h, d, mat, parent, x, y, z, data){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m);
+  if (data) { m.userData = data; pickables.push(m); } return m;
+}
+function buildScene(c){
   if (!renderer) return;
-  if (packGroup) { scene.remove(packGroup); packGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  packGroup = new THREE.Group(); scene.add(packGroup);
-  const S = 0.01, p = c.pitch*S, total = c.mods*4*c.par;
-  const env = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(c.envL*S, c.envH*S, c.envW*S)), new THREE.LineBasicMaterial({color:new THREE.Color(css("--stage-line"))}));
-  env.position.y = c.envH*S/2; packGroup.add(env);
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(c.envL*S, 0.02, c.envW*S), new THREE.MeshStandardMaterial({color:new THREE.Color(css("--tray")), transparent:true, opacity:0.35}));
-  floor.position.y = -0.011; packGroup.add(floor);
-  cellMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.105, 0.105, 0.70, 14), new THREE.MeshStandardMaterial({roughness:0.55, metalness:0.15}), total);
-  packGroup.add(cellMesh); cellModule = [];
-  const mw = L.a*p, md = L.b*p, mat4 = new THREE.Matrix4(), gridW = L.nx*mw, gridD = L.nz*md;
-  let idx = 0, over = 0;
-  for (let m = 0; m < c.mods; m++) {
-    let cx, cz; const fits = m < L.fit;
-    if (fits) { cx = -gridW/2 + mw*(m % L.nx + 0.5); cz = -gridD/2 + md*(Math.floor(m / L.nx) + 0.5); }
-    else { cx = -c.envL*S/2 + mw*(over + 0.5) + over*0.08; cz = c.envW*S/2 + 0.5 + md/2; over++; }
-    const tray = new THREE.Mesh(new THREE.BoxGeometry(mw - 0.03, 0.05, md - 0.03), new THREE.MeshStandardMaterial({color:new THREE.Color(fits ? css("--tray") : css("--bad"))}));
-    tray.position.set(cx, 0.025, cz); packGroup.add(tray);
-    for (let a = 0; a < L.a; a++) for (let b = 0; b < L.b; b++) {
-      mat4.makeTranslation(cx - mw/2 + p*(a + 0.5), 0.05 + 0.35, cz - md/2 + p*(b + 0.5));
-      cellMesh.setMatrixAt(idx, mat4); cellModule[idx] = m; idx++;
-    }
+  if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); }); }
+  root = new THREE.Group(); scene.add(root); mods3 = []; bars = []; pickables = []; labels = []; $("labels").innerHTML = "";
+  CFG = c; D = dims(c);
+  const M = c.mods, P = c.par, std = (col, o) => new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(col), roughness:0.6, metalness:0.15}, o || {}));
+  mats = {cell:std("#ffffff", {roughness:0.5}), holder:std(css("--tray"), {transparent:true, opacity:0.6}), nickel:std("#c9ccc8", {metalness:0.6, roughness:0.35}),
+    copper:std("#c87a43", {metalness:0.6, roughness:0.35}), neg:std("#22272c"), pos:std("#d84a40"), steel:std("#8d98a3", {metalness:0.7, roughness:0.35}),
+    pcb:std("#1f7a4d"), hv:std("#f08a1c"), dark:std("#3a4450"), ghost:new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false})};
+  const cl = c.caseL*S, cw = c.caseW*S, ch = c.caseH*S;
+  const caseMat = std(css("--tray"), {transparent:true, opacity:0.10, side:THREE.DoubleSide, depthWrite:false});
+  box(cl, ch, cw, caseMat, root, 0, ch/2, 0);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(cl, ch, cw)), new THREE.LineBasicMaterial({color:new THREE.Color(css("--stage-line"))})); edge.position.y = ch/2; root.add(edge);
+  box(cl, 0.03, cw, std(css("--tray")), root, 0, 0.015, 0);
+  lidMesh = box(cl, 0.03, cw, std(css("--tray"), {transparent:true, opacity:0.55}), root, 0, ch, 0);
+  // modules
+  const cellGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.706, 12), m4 = new THREE.Matrix4();
+  const zF = (D.len/2 - 24)*S, rowZ = (r, i) => zF - D.p*S*(i + 0.5 + (r ? 0.5 : 0)), rowX = r => (r ? 1 : -1)*D.dx*S/2;
+  const yTop = (9 + 70.6)*S, halfZ = r => [ (rowZ(r,0) + rowZ(r,P-1))/2, (rowZ(r,P) + rowZ(r,2*P-1))/2 ], runLen = P*D.p*S;
+  for (let m = 0; m < M; m++) {
+    const g = new THREE.Group(); root.add(g);
+    const cells = new THREE.InstancedMesh(cellGeo, mats.cell, 4*P), grp = []; let k = 0;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 2*P; i++) { m4.makeTranslation(rowX(r), 0.09 + 0.353, rowZ(r, i)); cells.setMatrixAt(k, m4); grp[k++] = r === 0 ? (i < P ? 0 : 1) : (i >= P ? 2 : 3); }
+    g.add(cells);
+    box(D.t*S, 0.06, D.len*S, mats.holder, g, 0, 0.03, 0); box(D.t*S, 0.05, (D.len - 30)*S, mats.holder, g, 0, yTop - 0.06, -0.03);
+    const strips = new THREE.Group(); g.add(strips);
+    for (let r = 0; r < 2; r++) { const hz = halfZ(r); box(0.08, 0.015, runLen, mats.nickel, strips, rowX(r), yTop + 0.012, hz[0]); box(0.08, 0.015, runLen, mats.nickel, strips, rowX(r), yTop + 0.012, hz[1]); }
+    box(D.dx*S + 0.08, 0.016, 0.1, mats.copper, strips, 0, yTop + 0.028, rowZ(0, 2*P - 1) - 0.04);
+    const zT = (D.len/2 - 10)*S, yT = yTop + 0.05;
+    box(0.15, 0.1, 0.16, mats.neg, g, rowX(0), yT, zT, {type:"term", m, pol:"−"}); box(0.15, 0.1, 0.16, mats.pos, g, rowX(1), yT, zT, {type:"term", m, pol:"+"});
+    for (let r = 0; r < 2; r++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 10), mats.steel); st.position.set(rowX(r), yT + 0.09, zT); g.add(st); }
+    box(0.2, 0.05, 0.16, mats.steel, g, 0, 0.025, -(D.len/2 + 6)*S, {type:"lug", m});
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 10), mats.dark); bolt.position.set(0, 0.07, -(D.len/2 + 8)*S); g.add(bolt);
+    box((D.t - 8)*S, 0.02, 0.7, mats.pcb, g, 0, yTop + 0.07, -(D.len/2 - 60)*S, {type:"bms", m});
+    box(D.t*S, D.h*S, D.len*S, mats.ghost, g, 0, D.h*S/2, 0, {type:"module", m});
+    mods3.push({g, cells, grp, strips, label:addLabel(String(m + 1), "mod")});
   }
-  cellMesh.instanceMatrix.needsUpdate = true;
-  G.target = new THREE.Vector3(0, 0.4, over ? 0.5 : 0);
+  // bus bars: module m plus to module m+1 minus, all on the front
+  SVC = Math.floor(M/2) - 1;
+  for (let k = 0; k < M - 1; k++) {
+    const b = box(1, 0.03, 0.13, k === SVC ? mats.hv.clone() : mats.copper.clone(), root, 0, 0, 0, {type:"link", k});
+    if (k === SVC) box(0.5, 0.12, 0.1, mats.hv, b, 0, 0.07, 0);
+    bars.push(b);
+  }
+  // electronics bay, fan, cables, particles
+  const ex = cl/2 - 0.75;
+  box(1.1, 0.7, 1.5, mats.dark, root, ex, YB + 0.35, 0.9, {type:"jb"}); box(1.0, 0.3, 1.4, mats.steel, root, ex, YB + 0.15, -1.0, {type:"ecu"});
+  const fx = -cl/2 - 0.3, fy = YB + D.h*S + 0.35;
+  const hsg = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.5, 24, 1, true), std(css("--tray"), {side:THREE.DoubleSide})); hsg.rotation.z = Math.PI/2; hsg.position.set(fx, fy, 0); root.add(hsg);
+  hsg.userData = {type:"fan"}; pickables.push(hsg);
+  fanRotor = new THREE.Group(); fanRotor.position.set(fx, fy, 0); root.add(fanRotor);
+  for (let i = 0; i < 7; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.16), mats.dark); bl.position.set(0, 0.27*Math.cos(i*0.898), 0.27*Math.sin(i*0.898)); bl.rotation.x = i*0.898; bl.rotation.y = 0.5; fanRotor.add(bl); }
+  cableGroup = new THREE.Group(); root.add(cableGroup);
+  const mk = (n, size) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n*3), 3)); g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n*3), 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({size, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false})); p.frustumCulled = false; root.add(p); return p; };
+  airPts = mk(320, 0.07); flowPts = mk(110, 0.11);
+  airSeed = []; for (let i = 0; i < 320; i++) airSeed.push([i % M, Math.random(), Math.random()*2 - 1]);
+  G.lab = {fan:addLabel("Fan"), svc:addLabel("Service plug"), neg:addLabel("Pack −"), pos:addLabel("Pack +"), jb:addLabel("Junction block"), ecu:addLabel("Battery ECU")};
+  G.fan = [fx, fy]; G.ex = ex;
+  G.target = new THREE.Vector3(0, ch/2, 0);
+  applyLook(); place();
+}
+function applyLook(){
+  if (!root) return;
+  mats.cell.transparent = G.xray; mats.cell.opacity = G.xray ? 0.3 : 1; mats.cell.depthWrite = !G.xray; mats.cell.needsUpdate = true;
+  mats.holder.opacity = G.xray ? 0.15 : 0.6;
+  mods3.forEach(o => { o.strips.visible = G.bus; });
+  $("labels").hidden = !G.labels; G.dirty = true;
+}
+function place(){
+  if (!root) return;
+  const c = CFG, M = mods3.length, e = G.explode/100, cl = c.caseL*S, x0 = -cl/2 + 0.3, xs = [];
+  for (let m = 0; m < M; m++) { const x = x0 + (m + 0.5)*D.step*S + e*m*0.35; xs.push(x); mods3[m].g.position.set(x, YB, 0); mods3[m].label.pos.set(x, YB + D.h*S + 0.25, -D.len*S/2); }
+  lidMesh.visible = G.lid; lidMesh.position.y = c.caseH*S + e*2;
+  const zT = (D.len/2 - 10)*S, yT = YB + (9 + 70.6)*S + 0.05 + 0.11, hx = D.dx*S/2;
+  bars.forEach((b, k) => {
+    const a = xs[k] + hx, z = xs[k + 1] - hx, on = LINKS[k];
+    b.scale.x = (z - a) + 0.14; b.position.set((a + z)/2, yT + (on ? 0 : 0.3), zT + (on ? 0 : 0.2)); b.rotation.x = on ? 0 : -0.7;
+    b.material.transparent = !on; b.material.opacity = on ? 1 : 0.55; b.visible = G.bus;
+  });
+  while (cableGroup.children.length) { const o = cableGroup.children.pop(); o.geometry.dispose(); }
+  const jx = G.ex, jy = YB + 0.7, zc = zT + 0.3, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const tube = pts => cableGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.15), 48, 0.05, 8), mats.hv));
+  tube([V(xs[0] - hx, yT, zT), V(xs[0] - hx, yT + 0.1, zc + 0.12), V(xs[M-1] + 0.6, yT + 0.1, zc + 0.12), V(jx - 0.3, jy + 0.1, 1.3), V(jx - 0.3, jy, 1.0)]);
+  tube([V(xs[M-1] + hx, yT, zT), V(xs[M-1] + hx + 0.1, yT + 0.05, zc), V(jx + 0.2, jy + 0.1, 1.2), V(jx + 0.2, jy, 0.9)]);
+  cableGroup.visible = G.bus;
+  // current path through the string
+  const zR = (D.len/2 - 24)*S - D.p*S*(2*c.par), pts = [];
+  for (let m = 0; m < M; m++) pts.push([xs[m] - hx, yT, zT], [xs[m] - hx, yT, zR], [xs[m] + hx, yT, zR], [xs[m] + hx, yT, zT]);
+  let len = 0; const cum = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][2] - pts[i-1][2]); cum.push(len); }
+  flowPath = {pts, cum, len};
+  G.air3 = {xs, yTop:YB + D.h*S + 0.3, yBot:0.12, xExit:xs[M-1] + D.step*S, zHalf:D.len*S/2 - 0.3};
+  const L = G.lab; L.fan.pos.set(G.fan[0], G.fan[1] + 0.75, 0); L.jb.pos.set(jx, YB + 0.95, 0.9); L.ecu.pos.set(jx, YB + 0.5, -1.0);
+  L.neg.pos.set(xs[0] - hx, yT + 0.3, zT + 0.2); L.pos.pos.set(xs[M-1] + hx, yT + 0.3, zT + 0.2);
+  if (bars[SVC]) L.svc.pos.copy(bars[SVC].position).add(new THREE.Vector3(0, 0.3, 0)); L.svc.el.hidden = !bars[SVC];
   G.dirty = true;
 }
 const RAMP_T = ["#fde3d0","#f9b78c","#f28a4e","#e25f1c","#b9440b","#8a2f06"], RAMP_V = ["#cce3fd","#84b9f3","#338ced","#1b64be","#0e3d7e"];
+const hex3 = s => [parseInt(s.slice(1,3),16)/255, parseInt(s.slice(3,5),16)/255, parseInt(s.slice(5,7),16)/255];
 function ramp(stops, x){
-  x = clamp(x, 0, 1)*(stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
-  const h = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)], a = h(stops[i]), b = h(stops[i+1]);
-  return [(a[0]+(b[0]-a[0])*f)/255, (a[1]+(b[1]-a[1])*f)/255, (a[2]+(b[2]-a[2])*f)/255];
+  x = clamp(x, 0, 1)*(stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i, a = hex3(stops[i]), b = hex3(stops[i+1]);
+  return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f];
 }
+function tempRange(){ const lo = R.cfg.tamb; return [lo, Math.max(lo + 5, R.sum.tmax)]; }
 function paintCells(){
-  if (!cellMesh || !R) return;
-  const j = P.idx, c = R.cfg, col = new THREE.Color();
-  let lo, hi, vals = [];
-  if (G.mode === "temp") {
-    lo = c.tamb; hi = Math.max(c.tamb + 5, R.sum.tmax);
-    for (let m = 0; m < R.M; m++) vals.push(R.Tm[m][j]);
-    $("scLo").textContent = lo.toFixed(0) + " °C"; $("scHi").textContent = hi.toFixed(0) + " °C";
-  } else {
-    lo = Math.min(R.sum.vmin, 4.0); hi = Math.max(R.sum.vmax, lo + 0.1);
-    for (let m = 0; m < R.M; m++) vals.push(R.ocv[j] - R.icell[j]*c.r0*interp(RF, R.Tm[m][j]));
-    $("scLo").textContent = lo.toFixed(2) + " V"; $("scHi").textContent = hi.toFixed(2) + " V";
+  if (!root || !R || !mods3.length) return;
+  const j = P.idx, c = R.cfg, col = new THREE.Color(); let lo = 0, hi = 1, val = () => 0, stops = RAMP_T;
+  if (G.mode === "temp") { [lo, hi] = tempRange(); val = m => R.Tm[m][j]; $("scLo").textContent = lo.toFixed(0) + " °C"; $("scHi").textContent = hi.toFixed(0) + " °C"; }
+  else if (G.mode === "volt") { stops = RAMP_V; lo = Math.min(R.sum.vmin, 4.0); hi = Math.max(R.sum.vmax, lo + 0.1); val = m => R.ocv[j] - R.icell[j]*c.r0*interp(RF, R.Tm[m][j]); $("scLo").textContent = lo.toFixed(2) + " V"; $("scHi").textContent = hi.toFixed(2) + " V"; }
+  else { $("scLo").textContent = "Group 1"; $("scHi").textContent = "Group 4"; }
+  $("scBar").style.background = G.mode === "group" ? "linear-gradient(90deg," + GROUP_COL.map((g, i) => g + " " + i*25 + "% " + (i + 1)*25 + "%").join(",") + ")" : "linear-gradient(90deg," + stops.join(",") + ")";
+  mods3.forEach((o, m) => {
+    const r = G.mode === "group" ? null : ramp(stops, (val(m) - lo)/(hi - lo));
+    for (let i = 0; i < o.grp.length; i++) { const q = r || hex3(GROUP_COL[o.grp[i]]); col.setRGB(q[0], q[1], q[2]); o.cells.setColorAt(i, col); }
+    o.cells.instanceColor.needsUpdate = true;
+  });
+  G.dirty = true;
+}
+function animate(now){
+  if (!root || !R) return;
+  const tt = now/1000, airOn = G.air && R.cfg.cool === "fan", I = R.i[P.idx], flowOn = G.flow && Math.abs(I) > 0.5 && !R.cfg.open;
+  airPts.visible = airOn; flowPts.visible = flowOn;
+  if (airOn) {
+    fanRotor.rotation.x = tt*12;
+    const a = G.air3, pa = airPts.geometry.attributes.position.array, ca = airPts.geometry.attributes.color.array, tr = tempRange(), x0 = G.fan[0] + 0.3, cool = [0.29, 0.64, 1];
+    for (let i = 0; i < airSeed.length; i++) {
+      const sd = airSeed[i], xm = a.xs[sd[0]] + (sd[2] > 0 ? 0.04 : -0.04), L1 = xm - x0, L2 = a.yTop - a.yBot, L3 = a.xExit - xm, L = L1 + L2 + L3, s = ((sd[1] + tt*1.6/L) % 1)*L;
+      let x, y, w = 0;
+      if (s < L1) { x = x0 + s; y = a.yTop; } else if (s < L1 + L2) { x = xm; y = a.yTop - (s - L1); w = (s - L1)/L2; } else { x = xm + (s - L1 - L2); y = a.yBot; w = 1; }
+      const hot = ramp(RAMP_T, (R.Tm[sd[0]][P.idx] - tr[0])/(tr[1] - tr[0]));
+      pa[i*3] = x; pa[i*3+1] = y; pa[i*3+2] = sd[2]*a.zHalf;
+      ca[i*3] = cool[0] + (hot[0] - cool[0])*w; ca[i*3+1] = cool[1] + (hot[1] - cool[1])*w; ca[i*3+2] = cool[2] + (hot[2] - cool[2])*w;
+    }
+    airPts.geometry.attributes.position.needsUpdate = true; airPts.geometry.attributes.color.needsUpdate = true; G.dirty = true;
   }
-  const stops = G.mode === "temp" ? RAMP_T : RAMP_V;
-  $("scBar").style.background = "linear-gradient(90deg," + stops.join(",") + ")";
-  for (let i = 0; i < cellModule.length; i++) { const r = ramp(stops, (vals[cellModule[i]] - lo)/(hi - lo)); col.setRGB(r[0], r[1], r[2]); cellMesh.setColorAt(i, col); }
-  cellMesh.instanceColor.needsUpdate = true; G.dirty = true;
+  if (flowOn && flowPath) {
+    const f = flowPath, pa = flowPts.geometry.attributes.position.array, ca = flowPts.geometry.attributes.color.array, n = pa.length/3, col = I > 0 ? [1, 0.78, 0.34] : [0.34, 0.88, 0.78];
+    const sp = clamp(Math.abs(I)/40, 0.3, 4)*(I > 0 ? 1 : -1);
+    for (let i = 0; i < n; i++) {
+      let s = ((i/n + tt*sp/f.len) % 1 + 1) % 1*f.len, k = 1; while (k < f.cum.length - 1 && f.cum[k] < s) k++;
+      const u = (s - f.cum[k-1])/((f.cum[k] - f.cum[k-1]) || 1), A = f.pts[k-1], B = f.pts[k];
+      pa[i*3] = A[0] + (B[0] - A[0])*u; pa[i*3+1] = A[1] + 0.06; pa[i*3+2] = A[2] + (B[2] - A[2])*u; ca[i*3] = col[0]; ca[i*3+1] = col[1]; ca[i*3+2] = col[2];
+    }
+    flowPts.geometry.attributes.position.needsUpdate = true; flowPts.geometry.attributes.color.needsUpdate = true; G.dirty = true;
+  }
 }
 function render3D(){
   if (!renderer || !G.dirty) return; G.dirty = false;
-  const v = $("view"), w = v.clientWidth, h = v.clientHeight;
-  if (renderer.domElement.width !== Math.round(w*renderer.getPixelRatio()) || renderer.domElement.height !== Math.round(h*renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  const v = $("view"), w = v.clientWidth, h = v.clientHeight, pr = renderer.getPixelRatio();
+  if (renderer.domElement.width !== Math.round(w*pr) || renderer.domElement.height !== Math.round(h*pr)) renderer.setSize(w, h, false);
   camera.aspect = w/h; camera.updateProjectionMatrix();
-  const t = G.target || new THREE.Vector3(0, 0.4, 0);
+  const t = G.target || new THREE.Vector3(0, 0.9, 0);
   camera.position.set(t.x + G.dist*Math.sin(G.el)*Math.sin(G.az), t.y + G.dist*Math.cos(G.el), t.z + G.dist*Math.sin(G.el)*Math.cos(G.az));
   camera.lookAt(t); renderer.render(scene, camera);
+  if (G.labels) { const q = new THREE.Vector3(); labels.forEach(L => { q.copy(L.pos).project(camera); const ok = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05; L.el.style.display = ok ? "" : "none"; if (ok) { L.el.style.left = ((q.x + 1)/2*w).toFixed(1) + "px"; L.el.style.top = ((1 - q.y)/2*h).toFixed(1) + "px"; } }); }
+}
+
+/* ---------- bus bars and part details ---------- */
+function linkName(k){ return (k + 1) + "–" + (k + 2) + (k === SVC ? " plug" : ""); }
+function buildLinks(M){
+  if (LINKS.length !== M - 1) LINKS = new Array(M - 1).fill(true);
+  $("lkRow").innerHTML = LINKS.map((on, k) => `<button class="lk" data-k="${k}" aria-pressed="${on}" title="Bus bar between module ${k+1} and ${k+2}">${linkName(k)}</button>`).join("");
+}
+function linkState(){
+  const M = CFG.mods, open = []; let best = 0, run = 1;
+  for (let k = 0; k < M - 1; k++) { if (LINKS[k]) run++; else { open.push(linkName(k)); best = Math.max(best, run); run = 1; } }
+  best = Math.max(best, run);
+  const v = R ? R.ocv[P.idx] : 3.7;
+  $("lkState").textContent = open.length ? `String open at ${open.join(", ")}. No current can flow and the car would not go READY. Largest connected section: ${best} modules, ${(best*4*v).toFixed(0)} V.`
+    : `All ${M - 1} bus bars connected: ${(M*4*v).toFixed(0)} V from pack − to pack + at this moment. Pulling the service plug splits the string so no section is above about ${(Math.ceil(M/2)*4*v).toFixed(0)} V.`;
+  document.querySelectorAll("#lkRow .lk").forEach(b => b.setAttribute("aria-pressed", LINKS[+b.dataset.k]));
+}
+function toggleLink(k, state){ LINKS[k] = state === undefined ? !LINKS[k] : state; refresh(); }
+function showInfo(){
+  const d = selected, card = $("info"); if (!d || !R) { card.hidden = true; return; }
+  const j = P.idx, c = R.cfg, rows = [], act = $("infoA"); let kick = "", title = "", note = ""; act.hidden = true; act.onclick = null;
+  const vc = m => R.ocv[j] - R.icell[j]*c.r0*interp(RF, R.Tm[m][j]);
+  if (d.type === "module" || d.type === "bms") {
+    const m = d.m; kick = d.type === "bms" ? "Module BMS board" : "Module"; title = "Module " + (m + 1) + " of " + c.mods;
+    rows.push(["Layout", "4S" + c.par + "P, " + 4*c.par + " cells"], ["Size", D.t.toFixed(0) + " × " + D.len.toFixed(0) + " × " + D.h.toFixed(0) + " mm"], ["Voltage now", (4*vc(m)).toFixed(2) + " V"],
+      ["Minus stud above pack −", (m*4*vc(m)).toFixed(0) + " V"], ["Temperature now", R.Tm[m][j].toFixed(1) + " °C"], ["Current per cell", R.icell[j].toFixed(1) + " A"]);
+    note = d.type === "bms" ? "Measures the four group voltages and two temperatures, balances, and reports to the master. It has no switch in the high-voltage path." : "The four groups run down one row and back up the other, so minus and plus both come out on the front. Pick Series groups to see them.";
+  } else if (d.type === "link") {
+    const k = d.k, on = LINKS[k]; kick = k === SVC ? "Service plug" : "Bus bar"; title = "Module " + (k + 1) + " plus to module " + (k + 2) + " minus";
+    rows.push(["State", on ? "Connected" : "Disconnected"], ["Current now", on ? Math.abs(R.i[j]).toFixed(0) + " A" : "0 A"]);
+    note = k === SVC ? "The mid-pack link. Pulling it splits the string in two so neither half carries the full pack voltage. Pull it before any work on the pack." : "A short copper link across the front. Every one carries the full pack current.";
+    act.hidden = false; act.textContent = on ? "Disconnect" : "Connect"; act.onclick = () => toggleLink(k);
+  } else if (d.type === "term") { kick = "Terminal"; title = "Module " + (d.m + 1) + " " + (d.pol === "+" ? "plus" : "minus"); rows.push(["Side", "Front"], ["Volts above pack −", ((d.m + (d.pol === "+" ? 1 : 0))*4*vc(d.m)).toFixed(0) + " V"]); note = "Both studs of every module are on the front, so all bus bars and all live metal are on one side of the pack."; }
+  else if (d.type === "lug") { kick = "Safety lug"; title = "Hold-down, module " + (d.m + 1); rows.push(["Side", "Rear, away from the terminals"], ["Electrical", "Not connected"]); note = "Bolts the module to the case rail so it cannot lift or slide in a crash. It sits on the side with no live parts, so it can be reached with the bus bars fitted."; }
+  else if (d.type === "fan") { const on = c.cool === "fan"; kick = "Cooling"; title = "Blower"; rows.push(["State", on ? "Running" : "Off"], ["Hottest module now", R.tmax[j].toFixed(1) + " °C"], ["Coolest module now", R.tmin[j].toFixed(1) + " °C"]); note = "Air enters over the top of the modules, drops between the cell rows and leaves along the floor. The dots turn from blue to orange as they pick up heat. The path is illustrative."; act.hidden = false; act.textContent = on ? "Switch fan off" : "Switch fan on"; act.onclick = () => { $("cool").value = on ? "still" : "fan"; refresh(); }; }
+  else if (d.type === "jb") { kick = "OEM part, reused"; title = "Junction block"; rows.push(["Holds", "3 main relays, pre-charge resistor"], ["Pack voltage now", R.vpack[j].toFixed(0) + " V"]); note = "The only place the pack is disconnected from the car. The orange cables from pack − and pack + end here."; }
+  else if (d.type === "ecu") { kick = "OEM part, kept at first"; title = "Battery ECU"; rows.push(["Voltage-sense inputs", "14"], ["Modules in this build", String(c.mods)]); note = c.mods === 14 ? "One module per sense input, so the existing sense harness connects directly." : "This build does not match the 14 sense inputs and would need a translator."; }
+  $("infoK").textContent = kick; $("infoT").textContent = title; $("infoN").textContent = note;
+  $("infoR").innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join(""); card.hidden = false;
 }
 
 /* ---------- charts ---------- */
@@ -583,7 +785,7 @@ function setIdx(j){
   const j2 = P.idx, cell = (label, val) => `<div><b>${val}</b><span>${label}</span></div>`;
   $("live").innerHTML = cell("Pack current", R.i[j2].toFixed(0) + " A") + cell("Per cell", R.icell[j2].toFixed(1) + " A") + cell("Pack voltage", R.vpack[j2].toFixed(0) + " V") +
     cell("Cell voltage", R.vmin[j2].toFixed(2) + " to " + R.vmax[j2].toFixed(2)) + cell("Hottest module", R.tmax[j2].toFixed(1) + " °C") + cell("State of charge", R.soc[j2].toFixed(0) + " %");
-  paintCells(); drawCharts();
+  paintCells(); drawCharts(); linkState(); showInfo();
 }
 function report(c, L){
   const s = R.sum, Ns = R.Ns, Np = R.Np, cells = Ns*Np, rows = [];
@@ -598,22 +800,22 @@ function report(c, L){
   add(s.vpMax <= 260 ? "ok" : "bad", "Highest pack voltage in the drive", s.vpMax.toFixed(0) + " V", "Owner's ceiling 260 V");
   add(s.vpMin > 185 ? "ok" : s.vpMin > 175 ? "warn" : "bad", "Lowest pack voltage in the drive", s.vpMin.toFixed(0) + " V", "Car reported to fault near 175 V, unverified");
   add(c.mods === 14 ? "ok" : "warn", "Wiring to the OEM battery ECU", c.mods === 14 ? "direct" : "needs translator", "The ECU has 14 voltage-sense inputs");
-  const fitOk = L.fit >= c.mods && L.tall;
-  add(!fitOk ? "bad" : L.fill > 0.8 ? "warn" : "ok", "Fit in the case outline", !L.tall ? "too tall" : L.fit + " of " + c.mods + " modules", "Cells cover " + (L.fill*100).toFixed(0) + " % of the floor before boards and bus bars; outline unverified");
+  add(L.st, "Fit in the case", L.d.stack.toFixed(0) + " × " + L.d.len.toFixed(0) + " × " + L.d.h.toFixed(0) + " mm",
+    "Module stack, length × module length × height. OEM stack " + c.bayL + " × " + c.bayW + " × " + c.bayH + " mm, case " + c.caseL + " × " + c.caseW + " × " + c.caseH + " mm outside (published, unverified). " +
+    (L.over.length ? L.over.join("; ") + (L.inCase ? "; still inside the case if the space can be found." : "; does not fit the case.") : "Fits the space the OEM modules use."));
   const rec = s.offered > 0 ? s.accepted/s.offered : 1;
   add(rec >= 0.6 ? "ok" : "warn", "Regen recovered", (rec*100).toFixed(0) + " %", (s.accepted/3.6e6).toFixed(2) + " of " + (s.offered/3.6e6).toFixed(2) + " kWh offered; the rest goes to the friction brakes");
   const ICON = {ok:"✓ Pass", warn:"! Watch", bad:"✕ Fail"};
   $("checkTable").innerHTML = rows.map(r => `<tr><td><span class="pill ${r.st}">${ICON[r.st]}</span></td><td>${r.name}<small>${r.rule}</small></td><td class="v">${r.val}</td></tr>`).join("");
   const nb = rows.filter(r => r.st === "bad").length, nw = rows.filter(r => r.st === "warn").length;
   $("verdict").textContent = nb + " fail · " + nw + " watch · " + (rows.length - nb - nw) + " pass";
-  $("stop").innerHTML = s.stop ? `<div class="stop"><b>Hard stop at ${fmtTime(s.stop.t)}:</b> ${s.stop.why}. The pack would open its contactor here and the car would lose its battery.</div>` : "";
+  $("stop").innerHTML = c.open ? `<div class="stop"><b>The series string is open.</b> A bus bar is disconnected, so no current flows and the drive below is the pack at rest. Reconnect every bus bar to run it.</div>` : s.stop ? `<div class="stop"><b>Hard stop at ${fmtTime(s.stop.t)}:</b> ${s.stop.why}. The pack would open its contactor here and the car would lose its battery.</div>` : "";
   const tile = (big, label, small) => `<div><span>${label}</span><b>${big}</b><small>${small}</small></div>`;
   $("tiles").innerHTML = tile(Ns + "S" + Np + "P", "Configuration", c.mods + " modules of 4S" + Np + "P") +
     tile((Ns*3.6).toFixed(1) + " V", "Nominal voltage", (Ns*4.2).toFixed(1) + " V full, " + (Ns*3.3).toFixed(0) + " V at 3.3 V per cell") +
     tile((Ns*3.6*Np*5/1000).toFixed(1) + " kWh", "Energy", (Np*5) + " Ah") +
     tile(cells, "Cells", (cells*0.072).toFixed(1) + " kg of cells; 60 on hand") +
     tile((rec*100).toFixed(0) + " %", "Regen recovered", c.gw ? "limit " + c.ccl + " A, " + (c.ccl/Np).toFixed(1) + " A per cell" : "no limit sent to the car");
-  $("fitHint").textContent = fitOk ? "Outline: " + c.envL + " × " + c.envW + " × " + c.envH + " mm" : "Red trays do not fit the outline";
   let dt = "<tr><th>min</th><th>pack A</th><th>cell A</th><th>V high</th><th>V low</th><th>pack V</th><th>SOC %</th><th>hottest °C</th></tr>";
   for (let j = 0; j < R.n; j += 60) dt += `<tr><td>${(R.t[j]/60).toFixed(0)}</td><td>${R.i[j].toFixed(0)}</td><td>${R.icell[j].toFixed(1)}</td><td>${R.vmax[j].toFixed(3)}</td><td>${R.vmin[j].toFixed(3)}</td><td>${R.vpack[j].toFixed(0)}</td><td>${R.soc[j].toFixed(1)}</td><td>${R.tmax[j].toFixed(1)}</td></tr>`;
   $("dataTable").innerHTML = dt;
@@ -622,28 +824,41 @@ function report(c, L){
 /* ---------- run ---------- */
 let lastShape = "";
 function refresh(){
-  const c = readCfg(), L = layout(c);
+  const c = readCfg(), d = dims(c);
+  if (LINKS.length !== c.mods - 1) { LINKS = new Array(c.mods - 1).fill(true); selected = null; }
+  c.open = LINKS.some(v => !v);
+  const shape = [c.mods, c.par, c.caseL, c.caseW, c.caseH, c.pitch].join();
+  SVC = Math.floor(c.mods/2) - 1;
+  if (shape !== lastShape) { CFG = c; buildLinks(c.mods); buildScene(c); lastShape = shape; } else { CFG = c; place(); }
   R = simulate(c);
   R.idemCell = R.idem.map(v => v/R.Np);
   R.vld = R.vmin.map((v, j) => R.i[j] < 0 ? R.vmax[j] : v);
-  const shape = [c.mods, c.par, c.envL, c.envW, c.envH, c.pitch].join();
-  if (shape !== lastShape) { buildPack(c, L); lastShape = shape; }
   $("scrub").max = R.n - 1;
-  report(c, L);
+  const f = fit(c, d); f.d = d;
+  report(c, f);
   P.playing = false; $("playBtn").textContent = "Play";
   setIdx(R.n - 1);
 }
-function frame(){
+function frame(now){
   if (P.playing && R) { if (P.idx >= R.n - 1) { P.playing = false; $("playBtn").textContent = "Play"; } else setIdx(P.idx + Math.max(1, Math.round(R.n/900))); }
-  render3D(); requestAnimationFrame(frame);
+  animate(now); render3D(); requestAnimationFrame(frame);
 }
 function start(){
   buildControls(); buildCharts(); init3D();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { G.air = G.flow = false; $("bAir").setAttribute("aria-pressed", "false"); $("bFlow").setAttribute("aria-pressed", "false"); }
   $("scrub").addEventListener("input", e => { P.playing = false; $("playBtn").textContent = "Play"; setIdx(+e.target.value); });
   $("playBtn").addEventListener("click", () => { if (!P.playing && P.idx >= R.n - 1) setIdx(0); P.playing = !P.playing; $("playBtn").textContent = P.playing ? "Pause" : "Play"; });
-  const mode = m => { G.mode = m; $("mTemp").setAttribute("aria-pressed", m === "temp"); $("mVolt").setAttribute("aria-pressed", m === "volt"); paintCells(); };
-  $("mTemp").addEventListener("click", () => mode("temp")); $("mVolt").addEventListener("click", () => mode("volt"));
-  const retheme = () => { lastShape = ""; const c = readCfg(); buildPack(c, layout(c)); lastShape = [c.mods, c.par, c.envL, c.envW, c.envH, c.pitch].join(); paintCells(); drawCharts(); };
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { G.mode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b)); paintCells(); }));
+  const tog = (id, key, after) => $(id).addEventListener("click", () => { G[key] = !G[key]; $(id).setAttribute("aria-pressed", G[key]); (after || applyLook)(); });
+  tog("bAir", "air", () => { G.dirty = true; }); tog("bFlow", "flow", () => { G.dirty = true; }); tog("bLabels", "labels"); tog("bXray", "xray");
+  tog("bBus", "bus", () => { applyLook(); place(); }); tog("bLid", "lid", place);
+  $("explode").addEventListener("input", e => { G.explode = +e.target.value; place(); });
+  $("lkRow").addEventListener("click", e => { const b = e.target.closest(".lk"); if (b) toggleLink(+b.dataset.k); });
+  $("lkAll").addEventListener("click", () => { LINKS.fill(true); refresh(); });
+  $("lkNone").addEventListener("click", () => { LINKS.fill(false); refresh(); });
+  $("infoX").addEventListener("click", () => { selected = null; showInfo(); });
+  const retheme = () => { lastShape = ""; refresh(); };
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
   new MutationObserver(retheme).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
   window.addEventListener("resize", () => { drawCharts(); G.dirty = true; });
